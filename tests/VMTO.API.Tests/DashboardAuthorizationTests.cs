@@ -23,7 +23,8 @@ public sealed class DashboardAuthorizationTests
     public void OnlyAuthenticatedLocalAdminsCanAccessDashboard(
         string? remoteAddress, string role, bool authenticated, bool expected)
     {
-        var http = new DefaultHttpContext();
+        // Hangfire 建立儀表板內容時會向請求服務查詢防偽權杖服務。
+        var http = new DefaultHttpContext { RequestServices = Substitute.For<IServiceProvider>() };
         http.Connection.LocalIpAddress = IPAddress.Parse("192.0.2.1");
         http.Connection.RemoteIpAddress = remoteAddress is null ? null : IPAddress.Parse(remoteAddress);
         http.User = new ClaimsPrincipal(new ClaimsIdentity(
