@@ -158,6 +158,21 @@ public sealed class MigrationJob
         UpdatedAt = DateTime.UtcNow;
     }
 
+    /// <summary>一次重試所有失敗步驟，回傳本次實際變更的步驟數。</summary>
+    public Result<int> RetryFailedSteps()
+    {
+        var failedSteps = _steps.FindAll(step => step.Status == StepStatus.Failed);
+        if (failedSteps.Count == 0)
+            return Shared.Result<int>.Success(0);
+
+        var result = JobStep.RetryAll(failedSteps);
+        if (!result.IsSuccess)
+            return Shared.Result<int>.Failure(result.ErrorCode!, result.ErrorMessage!);
+
+        UpdateProgress();
+        return Shared.Result<int>.Success(failedSteps.Count);
+    }
+
     public void UpdateProgress()
     {
         if (_steps.Count == 0)

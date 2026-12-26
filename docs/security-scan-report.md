@@ -1,5 +1,7 @@
 # VMTO 安全掃描報告
 
+> 本文保留原始掃描結果，並非目前版本的驗證結論。後續變更與尚待確認的事項請見[安全修復詳細報告第 4 節](security-fix-report.md#4-既有待辦追蹤2026-12-26)。
+
 > **掃描日期：** 2026-02-24  
 > **最後更新：** 2026-03-19（安全修復 PR）  
 > **掃描範圍：** 全專案原始碼（Backend / Frontend / Infrastructure / Helm）  
@@ -159,7 +161,7 @@
 | A03 | Injection | 🔴 不合格 | ✅ 已修復 | — |
 | A04 | Insecure Design | 🟡 需改善 | ✅ 已改善 | S20（DDD invariant）、S24（StorageUri 洩漏）未修復 |
 | A05 | Security Misconfiguration | 🟡 需改善 | ✅ 已改善 | S22（.dockerignore）、S23（預覽套件）未修復 |
-| A06 | Vulnerable Components | 🟢 低風險 | �� 低風險 | OpenTelemetry beta 版仍在使用 |
+| A06 | Vulnerable Components | 🟢 低風險 | 🟢 低風險 | OpenTelemetry beta 版仍在使用 |
 | A07 | Identification Failures | 🔴 不合格 | ✅ 已修復 | — |
 | A08 | Data Integrity Failures | 🟡 需改善 | ✅ 已修復 | — |
 | A09 | Logging Failures | 🟡 需改善 | ✅ 已修復 | — |

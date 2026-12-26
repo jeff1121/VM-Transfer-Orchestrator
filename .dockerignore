@@ -9,20 +9,25 @@
 *~
 LICENSE
 
-# Test projects
+# 本機設定與開發用金鑰
+**/.env
+**/.env.*
+**/*.pem
+**/*.pfx
+**/*.p12
+**/*.key
+**/key-*.xml
+
+# 測試、獨立範本與建置產物
 tests/
-
-# Node
-node_modules/
-frontend/node_modules/
-
-# Build outputs
+templates/
+**/node_modules/
 **/bin/
 **/obj/
-dist/
-.vite/
+**/dist/
+**/.vite/
 
-# Docker & Infra docs
+# 部署文件
 docs/
 helm/
 infra/*.md

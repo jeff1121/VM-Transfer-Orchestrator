@@ -128,7 +128,7 @@ builder.Services.AddCors(options =>
     {
         policy.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:5173"])
               .AllowAnyHeader()
-              .AllowAnyMethod()
+              .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Put, HttpMethods.Delete)
               .AllowCredentials();
     });
 });
@@ -255,10 +255,13 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 });
 app.MapPrometheusScrapingEndpoint("/metrics");
 
-// Hangfire dashboard (dev only)
+// 僅在開發環境註冊儀表板，且要求本機連線與已驗證的管理員身分。
 if (app.Environment.IsDevelopment())
 {
-    app.MapHangfireDashboard("/hangfire");
+    app.MapHangfireDashboard("/hangfire", new DashboardOptions
+    {
+        Authorization = [new LocalAdminDashboardAuthorizationFilter()]
+    }).RequireAuthorization();
 }
 
 RecurringJob.AddOrUpdate<SelfHealingService>(

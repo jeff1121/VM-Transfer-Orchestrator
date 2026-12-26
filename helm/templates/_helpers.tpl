@@ -21,6 +21,11 @@ Fully qualified app name truncated to 63 chars.
 {{- end }}
 {{- end }}
 
+{{/* API 與 Worker 必須使用相同的金鑰磁碟區。 */}}
+{{- define "vmto.dataProtectionClaim" -}}
+{{- .Values.dataProtection.existingClaim | default (printf "%s-keys" (include "vmto.fullname" .)) -}}
+{{- end -}}
+
 {{/*
 Common labels
 */}}

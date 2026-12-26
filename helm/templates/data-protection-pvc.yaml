@@ -1,0 +1,19 @@
+{{- if not .Values.dataProtection.existingClaim }}
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "vmto.dataProtectionClaim" . | quote }}
+  labels:
+    {{- include "vmto.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/resource-policy: keep
+spec:
+  accessModes:
+    - ReadWriteMany
+  {{- with .Values.dataProtection.storageClassName }}
+  storageClassName: {{ . | quote }}
+  {{- end }}
+  resources:
+    requests:
+      storage: {{ .Values.dataProtection.size | quote }}
+{{- end }}

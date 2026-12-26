@@ -24,7 +24,7 @@ public static class DependencyInjection
         services.AddScoped<ICommandHandler<CancelJobCommand>, CancelJobHandler>();
         services.AddScoped<ICommandHandler<PauseJobCommand>, PauseJobHandler>();
         services.AddScoped<ICommandHandler<ResumeJobCommand>, ResumeJobHandler>();
-        services.AddScoped<ICommandHandler<RetryFailedStepsCommand>, RetryFailedStepsHandler>();
+        services.AddScoped<ICommandHandler<RetryFailedStepsCommand, JobDto>, RetryFailedStepsHandler>();
         services.AddScoped<ICommandHandler<CreateConnectionCommand, Guid>, CreateConnectionHandler>();
         services.AddScoped<ICommandHandler<ValidateConnectionCommand>, ValidateConnectionHandler>();
         services.AddScoped<ICommandHandler<DeleteConnectionCommand>, DeleteConnectionHandler>();

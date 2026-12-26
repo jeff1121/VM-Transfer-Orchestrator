@@ -21,13 +21,18 @@
 - 排程工作：`DatabaseBackupJob`（每日）
 - 輸出位置：MinIO `backups` bucket，路徑 `db/YYYY/MM/DD/*.sql`
 
+### 2.3 連線憑證的 Data Protection 金鑰
+
+- 內建的設定與資料庫備份不包含金鑰。請另外備份 API 和 Worker 共用的完整金鑰目錄（預設 `/app/keys`），包含輪替前的舊金鑰，並記錄對應的資料庫備份時間。
+- 金鑰備份須加密並限制存取。不要把金鑰放進原始碼、容器映像、設定匯出檔或一般日誌。只有資料庫備份而沒有原金鑰，無法解密既有連線憑證。
+
 ## 3. 災難復原流程
 
-### 步驟 A：恢復基礎設施
+### 步驟 A：恢復基礎設施與金鑰
 
-1. 啟動 PostgreSQL、RabbitMQ、MinIO、Redis。
-2. 啟動 VMTO API 與 Worker。
-3. 確認 `/health/ready` 為健康狀態。
+1. 啟動 PostgreSQL、RabbitMQ、MinIO、Redis，先保持 API 與 Worker 停止。
+2. 將備份的金鑰還原到專用磁碟區。Compose 使用 `data_protection_keys`，Helm 可透過 `dataProtection.existingClaim` 指定已還原的 PVC。
+3. 確認所有 API 與 Worker 副本將掛載同一目錄，且執行帳號可讀寫。若缺少原金鑰，請先尋回備份，不要用空目錄取代。
 
 ### 步驟 B：還原資料庫
 
@@ -39,6 +44,7 @@ psql "host=<host> port=<port> dbname=<db> user=<user>" < vmto-backup.sql
 ```
 
 3. 驗證主要資料表（jobs、job_steps、connections）資料完整。
+4. 啟動 API 與 Worker，確認 `/health/ready` 正常。就緒檢查不代表舊憑證可解密；在隔離的復原演練環境中，以先前建立的測試連線確認還原成功，不輸出憑證。
 
 ### 步驟 C：還原系統設定
 

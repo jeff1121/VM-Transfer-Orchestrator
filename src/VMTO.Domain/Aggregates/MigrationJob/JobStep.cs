@@ -91,21 +91,31 @@ public sealed class JobStep
         return Result.Success();
     }
 
-    public Result Retry()
+    public Result Retry() => RetryAll([this]);
+
+    internal static Result RetryAll(IReadOnlyList<JobStep> steps)
     {
-        if (Status is not StepStatus.Failed)
-            return Result.Failure(ErrorCodes.Job.InvalidTransition,
-                $"Cannot retry step '{Name}' from status {Status}.");
+        // 整批驗證通過後才變更狀態，避免前面的步驟先消耗重試次數。
+        foreach (var step in steps)
+        {
+            if (step.Status is not StepStatus.Failed)
+                return Result.Failure(ErrorCodes.Job.InvalidTransition,
+                    $"步驟「{step.Name}」處於 {step.Status} 狀態，無法重試。");
 
-        if (RetryCount >= MaxRetries)
-            return Result.Failure(ErrorCodes.Job.InvalidTransition,
-                $"Step '{Name}' has exceeded max retries ({MaxRetries}).");
+            if (step.RetryCount >= step.MaxRetries)
+                return Result.Failure(ErrorCodes.Job.InvalidTransition,
+                    $"步驟「{step.Name}」已達重試上限（{step.MaxRetries} 次）。");
+        }
 
-        RetryCount++;
-        Progress = 0;
-        Status = StepStatus.Retrying;
-        ErrorMessage = null;
-        CompletedAt = null;
+        foreach (var step in steps)
+        {
+            step.RetryCount++;
+            step.Progress = 0;
+            step.Status = StepStatus.Retrying;
+            step.ErrorMessage = null;
+            step.CompletedAt = null;
+        }
+
         return Result.Success();
     }
 

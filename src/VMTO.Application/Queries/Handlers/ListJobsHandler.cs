@@ -22,17 +22,7 @@ public sealed class ListJobsHandler : IQueryHandler<ListJobsQuery, IReadOnlyList
     {
         var jobs = await _jobRepository.ListAsync(query.Page, query.PageSize, query.Status, ct);
 
-        var dtos = jobs.Select(job => new JobDto(
-            job.Id,
-            job.CorrelationId.Value,
-            job.Strategy,
-            job.Status,
-            job.Progress,
-            job.CreatedAt,
-            job.UpdatedAt,
-            job.Steps.Select(s => new JobStepDto(
-                s.Id, s.Name, s.Order, s.Status, s.Progress, s.RetryCount, s.ErrorMessage)).ToList()))
-            .ToList();
+        var dtos = jobs.Select(JobDto.FromJob).ToList();
 
         return Result<IReadOnlyList<JobDto>>.Success(dtos);
     }

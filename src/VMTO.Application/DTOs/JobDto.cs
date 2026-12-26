@@ -11,4 +11,9 @@ public sealed record JobDto(
     int Progress,
     DateTime CreatedAt,
     DateTime UpdatedAt,
-    IReadOnlyList<JobStepDto> Steps);
+    IReadOnlyList<JobStepDto> Steps)
+{
+    public static JobDto FromJob(MigrationJob job) =>
+        new(job.Id, job.CorrelationId.Value, job.Strategy, job.Status, job.Progress,
+            job.CreatedAt, job.UpdatedAt, job.Steps.Select(JobStepDto.FromStep).ToList());
+}

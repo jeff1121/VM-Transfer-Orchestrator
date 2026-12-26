@@ -180,19 +180,23 @@ paths:
         - $ref: '#/components/parameters/JobId'
       responses:
         '200':
-          description: 已發送重試請求
+          description: 回傳更新後的任務；若無失敗步驟，回傳原任務且不寫入。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
         '404':
           description: 任務不存在
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/ErrorResponse'
         '409':
-          description: 任務狀態不允許重試
+          description: 任一步驟已達重試上限，所有步驟維持原狀。
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: '#/components/schemas/ProblemDetails'
+                $ref: '#/components/schemas/ErrorResponse'
 
   /api/jobs/{id}/progress:
     get:
@@ -796,7 +800,7 @@ components:
 
     Job:
       type: object
-      required: [id, correlationId, sourceConnectionId, targetConnectionId, strategy, status, progress, createdAt]
+      required: [id, correlationId, strategy, status, progress, steps, createdAt, updatedAt]
       properties:
         id:
           type: string
@@ -804,28 +808,14 @@ components:
         correlationId:
           type: string
           format: uuid
-        sourceConnectionId:
-          type: string
-          format: uuid
-        targetConnectionId:
-          type: string
-          format: uuid
-        storageTarget:
-          $ref: '#/components/schemas/StorageTarget'
         strategy:
           $ref: '#/components/schemas/MigrationStrategy'
-        options:
-          $ref: '#/components/schemas/MigrationOptions'
         status:
           $ref: '#/components/schemas/JobStatus'
         progress:
-          type: number
-          format: double
+          type: integer
           minimum: 0
           maximum: 100
-        result:
-          type: string
-          nullable: true
         steps:
           type: array
           items:
@@ -951,12 +941,10 @@ components:
 
     Artifact:
       type: object
-      required: [id, jobId, fileName, format, sizeBytes, storageUri, createdAt]
+      description: 成品的公開資訊，不包含內部儲存位置。
+      required: [id, fileName, format, checksumAlgorithm, checksumValue, sizeBytes, createdAt]
       properties:
         id:
-          type: string
-          format: uuid
-        jobId:
           type: string
           format: uuid
         fileName:
@@ -973,9 +961,6 @@ components:
         sizeBytes:
           type: integer
           format: int64
-        storageUri:
-          type: string
-          example: s3://vmto-artifacts/jobs/abc123/vm-disk-001.qcow2
         createdAt:
           type: string
           format: date-time
@@ -1305,6 +1290,25 @@ components:
           items:
             type: object
             additionalProperties: true
+
+    ErrorResponse:
+      type: object
+      required: [code, message]
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        correlationId:
+          type: string
+          nullable: true
+        details:
+          type: object
+          nullable: true
+          additionalProperties:
+            type: array
+            items:
+              type: string
 
     ProblemDetails:
       type: object

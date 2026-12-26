@@ -57,6 +57,42 @@ public sealed class MigrationJobTests
         return job;
     }
 
+    [Fact]
+    public void RetryFailedSteps_整批重試後保留完成步驟並重算進度()
+    {
+        var job = CreateJobInStatus(JobStatus.Running);
+        job.AddStep("ExportDisk", 1);
+        job.AddStep("ConvertDisk", 2);
+        job.AddStep("StageArtifact", 3);
+        job.Steps[0].Start();
+        job.Steps[0].Complete();
+        foreach (var step in job.Steps.Skip(1))
+        {
+            step.Start();
+            step.UpdateProgress(70);
+            step.Fail("暫時失敗");
+        }
+        job.UpdateProgress();
+        job.Progress.Should().Be(80);
+
+        var result = job.RetryFailedSteps();
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.Should().Be(2);
+        job.Progress.Should().Be(33);
+        job.Steps[0].Status.Should().Be(StepStatus.Succeeded);
+        foreach (var step in job.Steps.Skip(1))
+        {
+            step.Status.Should().Be(StepStatus.Retrying);
+            step.RetryCount.Should().Be(1);
+            step.ErrorMessage.Should().BeNull();
+        }
+
+        var updatedAt = job.UpdatedAt;
+        job.RetryFailedSteps().Value.Should().Be(0);
+        job.UpdatedAt.Should().Be(updatedAt);
+    }
+
     #region 建構子測試
 
     [Fact]
