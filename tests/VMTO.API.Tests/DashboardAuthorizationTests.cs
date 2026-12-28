@@ -2,15 +2,42 @@ using System.Net;
 using System.Security.Claims;
 using Hangfire;
 using Hangfire.Dashboard;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using VMTO.API.Auth;
+using VMTO.API.Extensions;
 using VMTO.API.Middleware;
 
 namespace VMTO.API.Tests;
 
 public sealed class DashboardAuthorizationTests
 {
+    [Theory]
+    [InlineData("Development", true)]
+    [InlineData("Production", false)]
+    [InlineData("Staging", false)]
+    public async Task OnlyDevelopmentRegistersAuthenticatedDashboard(string environment, bool expected)
+    {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = environment });
+        builder.Services.AddAuthorization();
+        builder.Services.AddSingleton(Substitute.For<JobStorage>());
+        builder.Services.AddHangfire(_ => { });
+        await using var app = builder.Build();
+        app.MapDevelopmentDashboard();
+
+        var routes = ((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints)
+            .OfType<RouteEndpoint>()
+            .Where(endpoint => endpoint.RoutePattern.RawText?.StartsWith("/hangfire", StringComparison.Ordinal) == true);
+        if (expected)
+            Assert.NotNull(Assert.Single(routes).Metadata.GetMetadata<IAuthorizeData>());
+        else
+            Assert.Empty(routes);
+    }
+
     [Theory]
     [InlineData("127.0.0.1", Roles.Admin, true, true)]
     [InlineData("::1", Roles.Admin, true, true)]

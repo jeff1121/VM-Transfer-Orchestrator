@@ -807,7 +807,8 @@ components:
           format: uuid
         correlationId:
           type: string
-          format: uuid
+          description: 任務的關聯識別碼。預設為不含連字號的 32 碼十六進位字串，請原樣保留。
+          example: 'e0d648cd8b5242d89fc413246e4b0f81'
         strategy:
           $ref: '#/components/schemas/MigrationStrategy'
         status:

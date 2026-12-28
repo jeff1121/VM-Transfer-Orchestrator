@@ -191,8 +191,9 @@ jobs:
 
           echo "analysis_done=true" >> $GITHUB_OUTPUT
 
-      - name: 📝 建立安全報告並 Commit
-        if: steps.ai-security.outputs.analysis_done == 'true'
+      # 各分支仍執行檢查並產生摘要，只有預設分支會回寫報告。
+      - name: 📝 在預設分支提交安全報告
+        if: steps.ai-security.outputs.analysis_done == 'true' && github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

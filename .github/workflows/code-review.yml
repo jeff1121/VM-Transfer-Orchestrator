@@ -14,6 +14,60 @@ permissions:
   issues: write
 
 jobs:
+  deployment-check:
+    name: 部署設定驗證
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 檢查 Compose 必填值，不啟動服務或輸出解析後的機密設定
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(POSTGRES_PASSWORD REDIS_PASSWORD RABBITMQ_PASS MINIO_ROOT_PASSWORD GRAFANA_ADMIN_PASSWORD Jwt__SecretKey)
+          for key in "${required[@]}"; do export "$key=fixture-only-not-for-deployment-$key"; done
+          compose=(docker compose --env-file /dev/null -f infra/docker-compose.yml -f infra/docker-compose.build.yml config --quiet)
+          "${compose[@]}"
+          for key in "${required[@]}"; do
+            if env "$key=" "${compose[@]}" 2>/dev/null; then
+              printf '缺少 %s 時應拒絕啟動\n' "$key" >&2
+              exit 1
+            fi
+          done
+      - name: 離線驗證新建與既有的共用金鑰磁碟區
+        shell: bash
+        run: |
+          set -euo pipefail
+          helm lint helm/
+          helm template vmto helm/ -f helm/values-prod.yaml > "$RUNNER_TEMP/new.yaml"
+          helm template vmto helm/ -f helm/values-prod.yaml --set-string dataProtection.existingClaim=restored-keys > "$RUNNER_TEMP/restored.yaml"
+          test "$(grep -c '^kind: PersistentVolumeClaim$' "$RUNNER_TEMP/new.yaml")" = 1
+          test "$(grep -c 'claimName: "vmto-keys"' "$RUNNER_TEMP/new.yaml")" = 2
+          test "$(grep -c '^kind: PersistentVolumeClaim$' "$RUNNER_TEMP/restored.yaml")" = 0
+          test "$(grep -c 'claimName: "restored-keys"' "$RUNNER_TEMP/restored.yaml")" = 2
+
+  frontend-build:
+    name: 前端正式建置
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 依鎖定檔執行主站與範本的型別檢查及正式建置
+        run: |
+          set -euo pipefail
+          for project in frontend templates/Frontend-Templete; do
+            (cd "$project" && npm ci --ignore-scripts && npm run build)
+          done
+
   code-review:
     name: "程式碼審查與自動修復"
     runs-on: ubuntu-latest
