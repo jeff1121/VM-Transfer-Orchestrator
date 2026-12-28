@@ -25,7 +25,7 @@ public sealed class GetArtifactsHandler : IQueryHandler<GetArtifactsQuery, IRead
         var dtos = artifacts.Select(a => new ArtifactDto(
             a.Id, a.FileName, a.Format,
             a.Checksum.Algorithm, a.Checksum.Value,
-            a.SizeBytes, a.StorageUri, a.CreatedAt)).ToList();
+            a.SizeBytes, a.CreatedAt)).ToList();
 
         return Result<IReadOnlyList<ArtifactDto>>.Success(dtos);
     }

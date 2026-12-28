@@ -1,3 +1,4 @@
+using VMTO.Domain.Aggregates.MigrationJob;
 using VMTO.Domain.Enums;
 
 namespace VMTO.Application.DTOs;
@@ -9,4 +10,8 @@ public sealed record JobStepDto(
     StepStatus Status,
     int Progress,
     int RetryCount,
-    string? ErrorMessage);
+    string? ErrorMessage)
+{
+    public static JobStepDto FromStep(JobStep step) =>
+        new(step.Id, step.Name, step.Order, step.Status, step.Progress, step.RetryCount, step.ErrorMessage);
+}

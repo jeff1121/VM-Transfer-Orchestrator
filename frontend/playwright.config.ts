@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const devServerURL = 'http://localhost:5173'
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || devServerURL
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -8,8 +11,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'html',
   use: {
-    // 前端開發伺服器 URL
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:8080',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
@@ -19,10 +21,10 @@ export default defineConfig({
       use: { ...devices['Desktop Chrome'] },
     },
   ],
-  // 自動啟動前端開發伺服器
-  webServer: {
+  // 預設以同一網址等待 Vite 就緒及導覽；明確指定其他測試環境時不另啟服務。
+  webServer: baseURL !== devServerURL ? undefined : {
     command: 'npm run dev',
-    url: 'http://localhost:5173',
+    url: devServerURL,
     reuseExistingServer: !process.env.CI,
     timeout: 30000,
   },

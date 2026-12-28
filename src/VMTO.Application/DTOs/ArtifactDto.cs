@@ -9,5 +9,4 @@ public sealed record ArtifactDto(
     string ChecksumAlgorithm,
     string ChecksumValue,
     long SizeBytes,
-    string StorageUri,
     DateTime CreatedAt);

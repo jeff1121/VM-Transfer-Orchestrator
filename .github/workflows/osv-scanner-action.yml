@@ -15,9 +15,15 @@ jobs:
   scan-pr:
     name: Scan new vulnerabilities
     if: github.event_name == 'pull_request'
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@9a498708959aeaef5ef730655706c5a1df1edbc2 # v2.3.8
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+    with:
+      # 保留 SARIF 與報告檔，避免將完整 JSON 寫入有大小上限的工作輸出。
+      export-results: false
 
   scan-main:
     name: Scan all vulnerabilities
     if: github.event_name == 'push'
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@9a498708959aeaef5ef730655706c5a1df1edbc2 # v2.3.8
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@b063649de1d90608953d3544d68935524358a428 # v2.8.1
+    with:
+      # 保留 SARIF 與報告檔，避免將完整 JSON 寫入有大小上限的工作輸出。
+      export-results: false

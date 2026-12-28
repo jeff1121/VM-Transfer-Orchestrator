@@ -1,6 +1,7 @@
+using VMTO.API.Extensions;
 using VMTO.Application.DTOs;
-using VMTO.Application.Ports.Repositories;
-using VMTO.Domain.Aggregates.Artifact;
+using VMTO.Application.Queries;
+using VMTO.Application.Queries.Artifacts;
 
 namespace VMTO.API.Endpoints;
 
@@ -14,21 +15,12 @@ public static class ArtifactEndpoints
     }
 
     private static async Task<IResult> ListArtifacts(
-        IArtifactRepository repo,
+        IQueryHandler<GetArtifactsQuery, IReadOnlyList<ArtifactDto>> handler,
         Guid jobId,
+        HttpContext context,
         CancellationToken ct)
     {
-        var artifacts = await repo.ListByJobIdAsync(jobId, ct);
-        return Results.Ok(artifacts.Select(MapToDto));
+        var result = await handler.HandleAsync(new GetArtifactsQuery(jobId), ct);
+        return result.ToHttpResult(context);
     }
-
-    private static ArtifactDto MapToDto(Artifact a) =>
-        new(a.Id,
-            a.FileName,
-            a.Format,
-            a.Checksum.Algorithm,
-            a.Checksum.Value,
-            a.SizeBytes,
-            a.StorageUri,
-            a.CreatedAt);
 }

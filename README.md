@@ -131,14 +131,21 @@ VMTO 採用 **Clean Architecture + DDD (Domain-Driven Design)** 分層設計，�
 
 ```bash
 cd infra
-cp .env.example .env   # 編輯 .env 調整密碼等設定
-docker compose up -d   # 啟動 PostgreSQL, Redis, RabbitMQ, MinIO
+# 第一次使用時才複製範例，避免覆蓋既有設定。
+cp -n .env.example .env
+# 先依下方說明填妥 .env，再啟動服務。
+docker compose up -d postgres redis rabbitmq minio
+cd ..
 ```
+
+- **Compose 必填**：`POSTGRES_PASSWORD`、`REDIS_PASSWORD`、`RABBITMQ_PASS`、`MINIO_ROOT_PASSWORD`、`GRAFANA_ADMIN_PASSWORD`、`Jwt__SecretKey`。即使只啟動部分服務，也請填妥所有欄位。建議用密碼管理器分別產生 64 碼隨機十六進位字串，避免網址或連線字串的分隔符號。既有磁碟區請先核對原有密碼，變更環境設定不會自動輪替既有帳號的密碼。
+- **主機執行 API、Worker**：兩個程序不會自動讀取 `infra/.env`。請透過本機機密設定提供對應的 `ConnectionStrings__PostgreSQL`、`ConnectionStrings__RabbitMQ`、`ConnectionStrings__Redis`、`Storage__S3__AccessKey`、`Storage__S3__SecretKey`，以及 API 的 `Jwt__SecretKey`。Redis 主機連接埠只綁定 `127.0.0.1`，連線字串格式為 `127.0.0.1:6379,password=<與 .env 相同的密碼>`。
+- 將兩個程序的 `DataProtection__KeysPath` 指向同一個僅執行帳號可讀寫的持久目錄。不要把 `.env`、連線字串或金鑰檔提交到版本控制。
 
 ### 2. 啟動 API
 
 ```bash
-dotnet run --project src/VMTO.API
+dotnet run --project src/VMTO.API -- --urls http://localhost:5000
 ```
 
 ### 3. 啟動 Worker
@@ -162,12 +169,12 @@ npm run dev
 | 前端 | http://localhost:5173 |
 | API / Swagger | http://localhost:5000/swagger |
 | Health Check | http://localhost:5000/health |
-| Hangfire Dashboard | http://localhost:5000/hangfire (開發模式) |
+| Hangfire Dashboard | http://localhost:5000/hangfire （僅限開發模式的本機連線，每次請求都須帶有 Admin 的 Bearer 權杖） |
 | RabbitMQ Management | http://localhost:15672 |
 | MinIO Console | http://localhost:9001 |
-| Prometheus | http://localhost:9090 |
-| Grafana | http://localhost:3000 |
-| Jaeger | http://localhost:16686 |
+| Prometheus（完整 Compose 部署） | http://localhost:9090 |
+| Grafana（完整 Compose 部署） | http://localhost:3000 |
+| Jaeger（完整 Compose 部署） | http://localhost:16686 |
 
 ---
 
@@ -281,12 +288,14 @@ cd frontend && npm run build
 
 ### Docker Compose（完整環境）
 
+**升級前先備份金鑰。** API 和 Worker 會將同一個 `data_protection_keys` 磁碟區掛到 `/app/keys`。若舊環境把金鑰存在容器內，請在重建容器前先備份各副本的完整金鑰目錄，將原金鑰遷入專用磁碟區並確認 UID `10001` 可讀寫。新建空磁碟區不能解密舊憑證。不要刪除金鑰磁碟區，請參閱[災難復原手冊](docs/disaster-recovery.md)。
+
+請先依[快速開始](#快速開始)填妥 `infra/.env`。舊範例中的佔位字串也必須更換，尤其是現在會傳入 API 的 `Jwt__SecretKey`。下列命令會建置 API、Worker、Frontend 容器並連同基礎設施一起啟動。Worker 預設啟動 2 個副本。
+
 ```bash
 cd infra
 docker compose -f docker-compose.yml -f docker-compose.build.yml up -d
 ```
-
-此命令會建置 API、Worker、Frontend 容器並連同基礎設施一起啟動。Worker 預設啟動 2 個副本。
 
 Container Image 預設使用 `version.json` 中的版本號作為 tag。亦可手動指定：
 
@@ -308,6 +317,10 @@ helm upgrade --install vmto helm/ -f helm/values-prod.yaml -f helm/values-keda.y
 ```
 
 Helm Chart 包含 API、Worker、Frontend 的 Deployment/Service，以及可選的 Ingress 與 HPA 設定。詳見 `helm/values.yaml`。
+
+- API 與 Worker 共用一個專用的 `ReadWriteMany` PVC，預設容量為 `64Mi`。請確認預設儲存類別支援跨節點讀寫，或以 `dataProtection.storageClassName` 指定合適的類別。若儲存驅動程式不處理 `fsGroup`，請先確認 UID/GID `1001` 可讀寫，並限制其他工作負載存取。
+- 已有金鑰、還原備份或重新安裝時，將 `dataProtection.existingClaim` 設為同一命名空間的既有 PVC 名稱，Chart 就不會建立新 PVC。解除安裝會保留由 Chart 建立的金鑰 PVC，後續須自行管理及備份。
+- 持久化不等於加密。請選用具備靜態加密與存取控制的儲存後端。
 
 ---
 

@@ -59,7 +59,47 @@ public sealed class RetryFailedStepsHandlerTests
         job.Steps[0].Status.Should().Be(StepStatus.Retrying);
         job.Steps[0].RetryCount.Should().Be(1);
         job.Steps[1].Status.Should().Be(StepStatus.Pending);
+        result.Value!.Id.Should().Be(job.Id);
+        result.Value.Steps[0].Status.Should().Be(StepStatus.Retrying);
+        result.Value.Steps[0].RetryCount.Should().Be(1);
         await _jobRepository.Received(1).UpdateAsync(job, Arg.Any<CancellationToken>());
+    }
+
+    [Fact]
+    public async Task HandleAsync_任一步驟達重試上限時整批保持原狀且不寫入()
+    {
+        var job = new MigrationJob(Guid.NewGuid(), Guid.NewGuid(), DefaultStorage,
+            MigrationStrategy.FullCopy, DefaultOptions with { MaxRetries = 1 });
+        job.AddStep("ExportDisk", 1);
+        job.AddStep("ConvertDisk", 2);
+        var first = job.Steps[0];
+        var last = job.Steps[1];
+        first.Start();
+        first.UpdateProgress(80);
+        first.Fail("匯出失敗");
+        last.Start();
+        last.Fail("轉檔失敗");
+        last.Retry();
+        last.Start();
+        last.Fail("轉檔再次失敗");
+        job.UpdateProgress();
+        var updatedAt = job.UpdatedAt;
+        _jobRepository.GetByIdAsync(job.Id, Arg.Any<CancellationToken>()).Returns(job);
+
+        var result = await _handler.HandleAsync(new RetryFailedStepsCommand(job.Id));
+
+        result.IsSuccess.Should().BeFalse();
+        result.ErrorCode.Should().Be(ErrorCodes.Job.InvalidTransition);
+        first.Status.Should().Be(StepStatus.Failed);
+        first.RetryCount.Should().Be(0);
+        first.Progress.Should().Be(80);
+        first.ErrorMessage.Should().Be("匯出失敗");
+        first.CompletedAt.Should().NotBeNull();
+        last.Status.Should().Be(StepStatus.Failed);
+        last.RetryCount.Should().Be(1);
+        job.Progress.Should().Be(40);
+        job.UpdatedAt.Should().Be(updatedAt);
+        await _jobRepository.DidNotReceive().UpdateAsync(Arg.Any<MigrationJob>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]

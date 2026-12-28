@@ -21,6 +21,16 @@ namespace VMTO.Infrastructure;
 
 public static class DependencyInjection
 {
+    /// <summary>API 與 Worker 必須使用相同的應用程式名稱及持久化金鑰目錄。</summary>
+    public static IServiceCollection AddConnectionEncryption(this IServiceCollection services, IConfiguration configuration)
+    {
+        var keysPath = configuration["DataProtection:KeysPath"] ?? "/app/keys";
+        services.AddDataProtection()
+            .PersistKeysToFileSystem(new DirectoryInfo(keysPath))
+            .SetApplicationName("VMTO");
+        return services.AddSingleton<IEncryptionService, DataProtectionEncryptionService>();
+    }
+
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<RetryPolicyOptions>(configuration.GetSection("Resilience:Retry"));
@@ -64,13 +74,7 @@ public static class DependencyInjection
 
         services.AddScoped<StorageAdapterFactory>();
 
-        // Encryption — 金鑰持久化至 FileSystem
-        // 生產環境必須透過 volume mount 確保 KeysPath 目錄持久化，否則容器重啟後將無法解密既有資料
-        services.AddDataProtection()
-            .PersistKeysToFileSystem(new DirectoryInfo(
-                configuration["DataProtection:KeysPath"] ?? "/app/keys"))
-            .SetApplicationName("VMTO");
-        services.AddSingleton<IEncryptionService, DataProtectionEncryptionService>();
+        services.AddConnectionEncryption(configuration);
         services.AddScoped<ILicenseService, LicenseService>();
 
         // Notifications (SignalR)

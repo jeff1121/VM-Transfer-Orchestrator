@@ -24,19 +24,6 @@ public sealed class GetJobHandler : IQueryHandler<GetJobQuery, JobDto>
         if (job is null)
             return Result<JobDto>.Failure(ErrorCodes.Job.NotFound, $"找不到 Job {query.JobId}。");
 
-        var stepDtos = job.Steps.Select(s => new JobStepDto(
-            s.Id, s.Name, s.Order, s.Status, s.Progress, s.RetryCount, s.ErrorMessage)).ToList();
-
-        var dto = new JobDto(
-            job.Id,
-            job.CorrelationId.Value,
-            job.Strategy,
-            job.Status,
-            job.Progress,
-            job.CreatedAt,
-            job.UpdatedAt,
-            stepDtos);
-
-        return Result<JobDto>.Success(dto);
+        return Result<JobDto>.Success(JobDto.FromJob(job));
     }
 }

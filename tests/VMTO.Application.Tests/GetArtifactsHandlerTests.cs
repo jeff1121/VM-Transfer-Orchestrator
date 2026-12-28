@@ -1,6 +1,6 @@
+using System.Text.Json;
 using FluentAssertions;
 using NSubstitute;
-using VMTO.Application.DTOs;
 using VMTO.Application.Ports.Repositories;
 using VMTO.Application.Queries.Artifacts;
 using VMTO.Application.Queries.Handlers;
@@ -42,5 +42,11 @@ public sealed class GetArtifactsHandlerTests
         dto.ChecksumAlgorithm.Should().Be("SHA256");
         dto.ChecksumValue.Should().Be("abc123");
         dto.SizeBytes.Should().Be(1024 * 1024);
+
+        // 以公開回應的欄位清單驗證，避免內部儲存位置日後以其他名稱出現。
+        var json = JsonSerializer.SerializeToElement(dto, JsonSerializerOptions.Web);
+        json.EnumerateObject().Select(property => property.Name).Should().BeEquivalentTo(
+            ["id", "fileName", "format", "checksumAlgorithm", "checksumValue", "sizeBytes", "createdAt"]);
+        json.GetRawText().Should().NotContain(artifact.StorageUri);
     }
 }

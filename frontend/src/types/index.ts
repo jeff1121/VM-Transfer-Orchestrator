@@ -49,7 +49,6 @@ export interface Artifact {
   checksumAlgorithm: string
   checksumValue: string
   sizeBytes: number
-  storageUri: string
   createdAt: string
 }
 

@@ -1,15 +1,12 @@
 using VMTO.Application.Commands.Jobs;
+using VMTO.Application.DTOs;
 using VMTO.Application.Ports.Repositories;
-using VMTO.Domain.Enums;
 using VMTO.Shared;
 
 namespace VMTO.Application.Commands.Handlers;
 
-/// <summary>
-/// 處理重試失敗步驟的命令。
-/// 找出所有狀態為 Failed 的步驟並逐一呼叫 Retry()。
-/// </summary>
-public sealed class RetryFailedStepsHandler : ICommandHandler<RetryFailedStepsCommand>
+/// <summary>由遷移任務統一驗證並重試失敗步驟，回傳更新後的任務。</summary>
+public sealed class RetryFailedStepsHandler : ICommandHandler<RetryFailedStepsCommand, JobDto>
 {
     private readonly IJobRepository _jobRepository;
 
@@ -18,26 +15,19 @@ public sealed class RetryFailedStepsHandler : ICommandHandler<RetryFailedStepsCo
         _jobRepository = jobRepository;
     }
 
-    public async Task<Result> HandleAsync(RetryFailedStepsCommand command, CancellationToken ct = default)
+    public async Task<Result<JobDto>> HandleAsync(RetryFailedStepsCommand command, CancellationToken ct = default)
     {
         var job = await _jobRepository.GetByIdAsync(command.JobId, ct);
         if (job is null)
-            return Result.Failure(ErrorCodes.Job.NotFound, $"找不到 Job {command.JobId}。");
+            return Result<JobDto>.Failure(ErrorCodes.Job.NotFound, $"找不到遷移任務 {command.JobId}。");
 
-        var failedSteps = job.Steps.Where(s => s.Status == StepStatus.Failed).ToList();
+        var result = job.RetryFailedSteps();
+        if (!result.IsSuccess)
+            return Result<JobDto>.Failure(result.ErrorCode!, result.ErrorMessage!);
 
-        // 沒有失敗步驟時直接回傳成功
-        if (failedSteps.Count == 0)
-            return Result.Success();
+        if (result.Value > 0)
+            await _jobRepository.UpdateAsync(job, ct);
 
-        foreach (var step in failedSteps)
-        {
-            var result = step.Retry();
-            if (!result.IsSuccess)
-                return result;
-        }
-
-        await _jobRepository.UpdateAsync(job, ct);
-        return Result.Success();
+        return Result<JobDto>.Success(JobDto.FromJob(job));
     }
 }

@@ -2,6 +2,14 @@ global:
   imageRegistry: ""
   imagePullSecrets: []
 
+# API 與所有 Worker 副本共用一組 Data Protection 金鑰。
+dataProtection:
+  # 指定同一命名空間內既有的專用 PVC 時，不建立新 PVC。
+  existingClaim: ""
+  # 多節點部署需要支援 ReadWriteMany 的儲存類別，空字串表示使用叢集預設值。
+  storageClassName: ""
+  size: 64Mi
+
 api:
   replicaCount: 2
   image:

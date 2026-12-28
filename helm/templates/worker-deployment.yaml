@@ -24,8 +24,17 @@ spec:
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+      securityContext:
+        fsGroup: 1001
+      volumes:
+        - name: data-protection-keys
+          persistentVolumeClaim:
+            claimName: {{ include "vmto.dataProtectionClaim" . | quote }}
       containers:
         - name: worker
+          volumeMounts:
+            - name: data-protection-keys
+              mountPath: /app/keys
           image: {{ include "vmto.image" (dict "global" .Values.global "image" .Values.worker.image "root" .) }}
           imagePullPolicy: {{ .Values.worker.image.pullPolicy }}
           securityContext:

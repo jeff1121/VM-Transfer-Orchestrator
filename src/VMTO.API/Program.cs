@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Metrics;
 using VMTO.API.Auth;
 using VMTO.API.Endpoints;
+using VMTO.API.Extensions;
 using VMTO.API.Middleware;
 using VMTO.Application;
 using VMTO.Infrastructure;
@@ -121,17 +122,7 @@ builder.Services.AddResponseCompression(options =>
     options.EnableForHttps = true;
 });
 
-// CORS
-builder.Services.AddCors(options =>
-{
-    options.AddDefaultPolicy(policy =>
-    {
-        policy.WithOrigins(builder.Configuration.GetSection("Cors:Origins").Get<string[]>() ?? ["http://localhost:5173"])
-              .AllowAnyHeader()
-              .AllowAnyMethod()
-              .AllowCredentials();
-    });
-});
+builder.Services.AddVmtoCors(builder.Configuration);
 
 // ProblemDetails + exception handler
 builder.Services.AddProblemDetails();
@@ -255,11 +246,7 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 });
 app.MapPrometheusScrapingEndpoint("/metrics");
 
-// Hangfire dashboard (dev only)
-if (app.Environment.IsDevelopment())
-{
-    app.MapHangfireDashboard("/hangfire");
-}
+app.MapDevelopmentDashboard();
 
 RecurringJob.AddOrUpdate<SelfHealingService>(
     "ops-stuck-job-scan",

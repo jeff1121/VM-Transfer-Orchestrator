@@ -143,8 +143,9 @@ jobs:
           echo "✅ AI 程式碼審查完成"
 
       # ── 5. 將審查結果寫入 Commit ───────────────────────────────────
-      - name: 📝 建立審查報告並 Commit
-        if: steps.ai-review.outputs.review_done == 'true'
+      # 功能分支保留工作摘要，不以報告提交取代已驗證的 PR 版本。
+      - name: 📝 在預設分支提交審查報告
+        if: steps.ai-review.outputs.review_done == 'true' && github.ref_name == github.event.repository.default_branch
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

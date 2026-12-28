@@ -1,5 +1,7 @@
 # VMTO 安全修復詳細報告
 
+> 第 1 至 3 節保留原始紀錄，與目前版本可能不同。請參考[第 4 節](#4-既有待辦追蹤2026-12-26)的相容性變更及[第 5 節](#5-合併前驗收2026-12-28)的驗收範圍與待辦。
+
 > **修復日期：** 2026-03-02  
 > **修復版本：** 依 security-scan-report.md（掃描日期：2026-02-24）漏洞清單  
 > **修復範圍：** P0（高風險）× 4 + P1（中風險）× 10 + P2（低風險）× 4 = 共 18 項  
@@ -585,7 +587,7 @@ await _hubContext.Clients.Group(jobId.ToString()).SendAsync("JobProgress", ..., 
 
 ---
 
-## 3. 殘留風險說明
+## 3. 原始待辦（2026-03-02 歷史紀錄，最新進度見第 4 節）
 
 | # | 漏洞 ID | 說明 | 建議處理方式 |
 |---|---------|------|-------------|
@@ -595,4 +597,32 @@ await _hubContext.Clients.Group(jobId.ToString()).SendAsync("JobProgress", ..., 
 | 4 | S24 | `ArtifactDto.StorageUri` 可能暴露內部 S3/MinIO 端點路徑 | 改為回傳 pre-signed URL 或去除 internal URI |
 | 5 | Hangfire 生產環境 | 目前 Hangfire Dashboard 僅限本機存取，生產環境應改用 JWT-based filter | 實作 `JwtDashboardAuthorizationFilter` 驗證 Admin role |
 | 6 | DataProtection volume | `/app/keys` 需在部署時手動掛載 persistent volume | 在 Docker Compose 加入 `keys` volume；Helm 加入 PVC |
-| 7 | Saga DB migration | 新增 `saga_migration_jobs` 資料表需執行 EF migration | 執行 `dotnet ef migrations add AddSagaTable` 並 `dotnet ef database update` |
+| 7 | Saga DB migration | 原紀錄的資料表名稱與目前模型不同 | 請先核對第 4 節，不要直接套用舊指令 |
+
+## 4. 既有待辦追蹤（2026-12-26）
+
+本節只記錄針對既有項目的程式與設定變更，不是新一輪完整掃描或合規認證。
+
+| 項目 | 本次變更 | 升級或驗收重點 |
+|---|---|---|
+| S20 手動重試 | API 使用 `RetryFailedStepsHandler`，由 `MigrationJob.RetryFailedSteps()` 先驗證整批失敗步驟。 | 任一步驟達上限時回傳 `409 JOB_INVALID_TRANSITION`，保留所有步驟的進度、錯誤與次數。無失敗步驟時回傳原任務，不寫入資料庫。 |
+| S24 成品回應 | API 與應用層共用 `GetArtifactsHandler`。公開的 `ArtifactDto` 不再包含 `storageUri`，內部驗證與清理仍使用原欄位。 | **不相容變更**：外部用戶端應移除對 `storageUri` 的依賴。`jobId` 仍為必要查詢參數，不是回應欄位。 |
+| S22 建置內容 | 原本已有 `.dockerignore`，補排除巢狀環境設定、開發金鑰、獨立範本與建置產物。 | 不再將本機 `.env.*` 帶入前端映像建置。 |
+| S03 管理儀表板 | `/hangfire` 仍只在開發環境註冊，同時要求本機來源與已驗證的 `Admin` 身分。 | 只有本機位址、沒有有效管理員權杖的請求也會被拒絕。正式環境未開放此路由。 |
+| S07 共用金鑰 | Compose 的 API 與 Worker 共用命名磁碟區，Helm 可建立或掛載既有的共用 PVC。 | 重建前先將原金鑰移至共享目錄。請依[災難復原手冊](disaster-recovery.md)備份並以測試資料驗證跨副本與重啟後的解密。 |
+| S13 開發環境設定 | Compose 不再提供服務密碼的預設值。Redis 要求密碼，健康檢查與兩個後端服務使用同一設定。 | 依 [README](../README.md#快速開始) 設定六個必要值，移除舊範例中的佔位字串。勿將展開後的 Compose 設定附在日誌或工單。 |
+| S21 跨來源請求 | CORS 改用 `GET`、`POST`、`PUT`、`DELETE` 明確清單。 | 只限制瀏覽器的跨來源存取，不取代 API 身分驗證與角色授權。 |
+
+## 5. 合併前驗收（2026-12-28）
+
+2026-12-26 的 Trivy 報告有 40 筆相依套件紀錄，主站 24 筆、獨立範本 16 筆。逐一比對兩份鎖定檔後，對應版本均達到該報告列出的同一主版本修正門檻。主站和範本共用已審查的 Axios `1.22.0`、`follow-redirects` `1.16.3` 與 `ws` `7.5.16`。歷史比對不代表當下的掃描結果；以同一候選提交的 CI 為準。
+
+- **程式與回應契約**：在記憶體內驗證重試的 200、404、409、無變更不寫入、成品七個公開欄位及 CORS 預檢。`Job.correlationId` 是字串，與失敗回應中的請求關聯識別碼不同。
+- **授權與金鑰**：核對開發、預備與正式模式下的儀表板註冊條件。用測試資料建立舊版金鑰備份，還原後驗證不同服務實例和重新啟動的實例都可解密。
+- **部署設定**：使用虛構值驗證 Compose，逐一確認六個必要值留空時會拒絕設定。Helm 分別產生新建及沿用 PVC 的設定，確認兩個後端指向同一個宣告。這些檢查不取代實際儲存驅動程式與存取權限的部署演練。
+- **CI**：主站與範本皆以 Node.js 22 執行正式建置。摘要分別列出 Trivy、OSV、CodeQL、SBOM 及適用的瀏覽器測試；尚未完成的工作不計為通過。功能分支保留工作摘要，不另推送報告提交。
+
+### 尚待處理
+
+- **S23**：`VMTO.Infrastructure.csproj` 仍使用 `OpenTelemetry.Exporter.Prometheus.AspNetCore` 的 `1.15.0-beta.1`。預覽版標記本身不是已確認的漏洞；未變更套件。升級前須核對相容版本並驗證指標輸出。
+- **Saga 資料庫**：`MigrationSagaDbContext` 的實際對應表為 `migration_saga_states`，不同於 API 啟動時遷移的 `AppDbContext`。儲存庫未提供 `MigrationSagaDbContext` 專用的遷移紀錄。套用前須先核對既有結構、產生並審查專屬遷移，在隔離資料庫驗證空庫與升級兩條路徑；本次沒有操作資料庫。
