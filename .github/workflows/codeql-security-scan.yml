@@ -258,7 +258,7 @@ jobs:
           詳細報告請見: ${REPORT_FILE}
           Security Alerts: https://github.com/${{ github.repository }}/security/code-scanning"
 
-            git push origin HEAD:${BRANCH}
+            bash .github/scripts/push-report.sh "${BRANCH}"
             echo "✅ 安全報告已 commit 至分支 ${BRANCH}"
           fi
 
