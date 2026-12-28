@@ -194,7 +194,7 @@ jobs:
 
           詳細報告請見: ${REPORT_FILE}"
 
-            git push origin HEAD:${BRANCH}
+            bash .github/scripts/push-report.sh "${BRANCH}"
             echo "✅ 審查報告已 commit 至分支 ${BRANCH}"
           else
             echo "⚠️ 無新報告需要 commit"
