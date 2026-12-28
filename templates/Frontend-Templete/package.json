@@ -11,12 +11,12 @@
   },
   "dependencies": {
     "@microsoft/signalr": "^8.0.0",
-    "axios": "^1.18.0",
+    "axios": "^1.22.0",
     "echarts": "^6.1.0",
     "pinia": "^3.0.0",
     "vue": "^3.5.0",
     "vue-echarts": "^8.0.1",
-    "vue-i18n": "^11.1.10",
+    "vue-i18n": "^11.7.1",
     "vue-router": "^4.5.0"
   },
   "devDependencies": {
