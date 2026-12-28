@@ -29,10 +29,15 @@ jobs:
           set -euo pipefail
           required=(POSTGRES_PASSWORD REDIS_PASSWORD RABBITMQ_PASS MINIO_ROOT_PASSWORD GRAFANA_ADMIN_PASSWORD Jwt__SecretKey)
           for key in "${required[@]}"; do export "$key=fixture-only-not-for-deployment-$key"; done
-          compose=(docker compose --env-file /dev/null -f infra/docker-compose.yml -f infra/docker-compose.build.yml config --quiet)
-          "${compose[@]}"
+          compose=(docker compose --env-file /dev/null -f infra/docker-compose.yml -f infra/docker-compose.build.yml config)
+          "${compose[@]}" --format json | jq -e '
+            [.services | to_entries[] | .key as $service | .value.volumes[]?
+              | select(.type == "volume" and .source == "data_protection_keys")
+              | [$service, .target, (.read_only // false)]] | sort ==
+              [["api", "/app/keys", false], ["worker", "/app/keys", false]]
+          ' >/dev/null
           for key in "${required[@]}"; do
-            if env "$key=" "${compose[@]}" 2>/dev/null; then
+            if env "$key=" "${compose[@]}" --quiet 2>/dev/null; then
               printf '缺少 %s 時應拒絕啟動\n' "$key" >&2
               exit 1
             fi
@@ -44,10 +49,21 @@ jobs:
           helm lint helm/
           helm template vmto helm/ -f helm/values-prod.yaml > "$RUNNER_TEMP/new.yaml"
           helm template vmto helm/ -f helm/values-prod.yaml --set-string dataProtection.existingClaim=restored-keys > "$RUNNER_TEMP/restored.yaml"
-          test "$(grep -c '^kind: PersistentVolumeClaim$' "$RUNNER_TEMP/new.yaml")" = 1
-          test "$(grep -c 'claimName: "vmto-keys"' "$RUNNER_TEMP/new.yaml")" = 2
-          test "$(grep -c '^kind: PersistentVolumeClaim$' "$RUNNER_TEMP/restored.yaml")" = 0
-          test "$(grep -c 'claimName: "restored-keys"' "$RUNNER_TEMP/restored.yaml")" = 2
+          verify_keys() {
+            yq -o=json -I=0 '.' "$1" | jq -se --arg claim "$2" --argjson create "$3" '
+              def mounts:
+                .[] | select(.kind == "Deployment") | .spec.template.spec as $pod
+                | $pod.volumes[]? | select(.persistentVolumeClaim.claimName == $claim) as $volume
+                | $pod.containers[] as $container
+                | $container.volumeMounts[]? | select(.name == $volume.name)
+                | [$container.name, .mountPath, (.readOnly // false), ($volume.persistentVolumeClaim.readOnly // false)];
+              ([.[] | select(.kind == "PersistentVolumeClaim") | .metadata.name] ==
+                (if $create then [$claim] else [] end)) and
+              (([mounts] | sort) == [["api", "/app/keys", false, false], ["worker", "/app/keys", false, false]])
+            ' >/dev/null
+          }
+          verify_keys "$RUNNER_TEMP/new.yaml" vmto-keys true
+          verify_keys "$RUNNER_TEMP/restored.yaml" restored-keys false
 
   frontend-build:
     name: 前端正式建置

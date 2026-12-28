@@ -90,3 +90,6 @@ jobs:
             } else {
               await github.rest.issues.createComment({ ...issue, body });
             }
+            if (!passed) {
+              core.setFailed(failed ? '有檢查未通過，請檢視摘要。' : '必要結果未齊，請確認未執行或逾時的工作。');
+            }
