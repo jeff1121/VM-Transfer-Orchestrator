@@ -1,0 +1,247 @@
+{
+  "project": "tests/VMTO.IntegrationTests/VMTO.IntegrationTests.csproj",
+  "target": ".NETCoreApp,Version=v10.0",
+  "release_source": "https://dotnetcli.blob.core.windows.net/dotnet/release-metadata/10.0/releases.json",
+  "release_sha256": "85eb981c7476e7a021f128bfa8906da5a92ec828e31713aa35cd8832ba96d2b1",
+  "reviewed": [
+    {
+      "library": "Microsoft.AspNetCore.DataProtection/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-9mv3-2cwr-p262",
+      "aliases": [
+        "BIT-aspnet-core-2026-40372",
+        "CVE-2026-40372"
+      ],
+      "fixed": "10.0.7",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-40372"
+    },
+    {
+      "library": "Microsoft.AspNetCore.Server.IISIntegration/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-8cp2-47hg-mfgh",
+      "aliases": [
+        "BIT-aspnet-core-2026-69304",
+        "BIT-dotnet-2026-69304",
+        "BIT-dotnet-sdk-2026-69304",
+        "CVE-2026-69304"
+      ],
+      "fixed": "10.0.12",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-69304"
+    },
+    {
+      "library": "Microsoft.AspNetCore.SignalR.Common/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-334f-vvp4-7g6p",
+      "aliases": [
+        "CVE-2026-70159"
+      ],
+      "fixed": "10.0.13",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-70159"
+    },
+    {
+      "library": "Microsoft.Extensions.Identity.Core/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-47j5-f64q-w7xc",
+      "aliases": [
+        "CVE-2026-136581"
+      ],
+      "fixed": "10.0.16",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-136581"
+    },
+    {
+      "library": "Microsoft.Extensions.Identity.Core/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-fq9x-gv3c-8fxr",
+      "aliases": [
+        "CVE-2026-133289"
+      ],
+      "fixed": "10.0.16",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-133289"
+    },
+    {
+      "library": "Microsoft.Extensions.Validation/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-rqwp-67g9-2w53",
+      "aliases": [
+        "CVE-2026-136568"
+      ],
+      "fixed": "10.0.16",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-136568"
+    },
+    {
+      "library": "System.Formats.Cbor/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-jhxf-6qff-p2jg",
+      "aliases": [
+        "CVE-2026-128145"
+      ],
+      "fixed": "10.0.16",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-128145"
+    },
+    {
+      "library": "System.Formats.Cbor/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-vmv3-wvjp-wqpj",
+      "aliases": [
+        "BIT-dotnet-2026-118747",
+        "BIT-dotnet-sdk-2026-118747",
+        "CVE-2026-118747"
+      ],
+      "fixed": "10.0.15",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-118747"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-23rf-6693-g89p",
+      "aliases": [
+        "BIT-dotnet-2026-50648",
+        "BIT-dotnet-sdk-2026-50648",
+        "CVE-2026-50648"
+      ],
+      "fixed": "10.0.10",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-50648"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-37gx-xxp4-5rgx",
+      "aliases": [
+        "BIT-dotnet-2026-33116",
+        "BIT-dotnet-sdk-2026-33116",
+        "CVE-2026-33116"
+      ],
+      "fixed": "10.0.6",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-33116"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-6588-8gv4-xfgh",
+      "aliases": [
+        "BIT-dotnet-2026-32203",
+        "BIT-dotnet-sdk-2026-32203",
+        "CVE-2026-32203"
+      ],
+      "fixed": "10.0.6",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-32203"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-7hqp-7c5m-4vq6",
+      "aliases": [
+        "BIT-dotnet-2026-96960",
+        "BIT-dotnet-sdk-2026-96960",
+        "CVE-2026-96960"
+      ],
+      "fixed": "10.0.13",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-96960"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-8q5v-6pqq-x66h",
+      "aliases": [
+        "BIT-dotnet-2026-50525",
+        "BIT-dotnet-sdk-2026-50525",
+        "CVE-2026-50525"
+      ],
+      "fixed": "10.0.10",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-50525"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-c399-9853-6jmj",
+      "aliases": [
+        "BIT-dotnet-2026-96959",
+        "BIT-dotnet-sdk-2026-96959",
+        "CVE-2026-96959"
+      ],
+      "fixed": "10.0.13",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-96959"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-cvvh-rhrc-wg4q",
+      "aliases": [
+        "BIT-dotnet-2026-47302",
+        "BIT-dotnet-sdk-2026-47302",
+        "CVE-2026-47302"
+      ],
+      "fixed": "10.0.10",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-47302"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-g8r8-53c2-pm3f",
+      "aliases": [
+        "BIT-dotnet-2026-47304",
+        "BIT-dotnet-sdk-2026-47304",
+        "CVE-2026-47304"
+      ],
+      "fixed": "10.0.10",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-47304"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-mmjf-rqrv-855v",
+      "aliases": [
+        "BIT-dotnet-2026-50527",
+        "BIT-dotnet-sdk-2026-50527",
+        "CVE-2026-50527"
+      ],
+      "fixed": "10.0.10",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-50527"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-r955-8q5j-3h83",
+      "aliases": [
+        "BIT-dotnet-2026-96958",
+        "BIT-dotnet-sdk-2026-96958",
+        "CVE-2026-96958"
+      ],
+      "fixed": "10.0.13",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-96958"
+    },
+    {
+      "library": "System.Security.Cryptography.Xml/10.0.0.0",
+      "framework": "Microsoft.AspNetCore.App",
+      "id": "GHSA-w3x6-4m5h-cxqf",
+      "aliases": [
+        "BIT-dotnet-2026-26171",
+        "BIT-dotnet-sdk-2026-26171",
+        "BIT-powershell-2026-26171",
+        "CVE-2026-26171"
+      ],
+      "fixed": "10.0.6",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-26171"
+    },
+    {
+      "library": "System.Text.Json/10.0.0.0",
+      "framework": "Microsoft.NETCore.App",
+      "id": "GHSA-jhxf-6qff-p2jg",
+      "aliases": [
+        "CVE-2026-128145"
+      ],
+      "fixed": "10.0.16",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-128145"
+    },
+    {
+      "library": "System.Text.Json/10.0.0.0",
+      "framework": "Microsoft.NETCore.App",
+      "id": "GHSA-mr7c-36pq-2g89",
+      "aliases": [
+        "CVE-2026-136570"
+      ],
+      "fixed": "10.0.16",
+      "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-136570"
+    }
+  ]
+}
