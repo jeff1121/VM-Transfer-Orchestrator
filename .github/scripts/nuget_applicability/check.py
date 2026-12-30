@@ -34,6 +34,16 @@ def read(path):
     return json.loads(Path(path).read_bytes(), object_pairs_hook=unique)
 
 
+def pinned_json(path, expected, code, size=None):
+    # 僅解析剛才驗證過的同一份位元組，不在摘要比對後重開檔案。
+    path = Path(path)
+    require(path.is_file() and not path.is_symlink(), f'{code}: 缺少一般檔案')
+    data = path.read_bytes()
+    require(hashlib.sha256(data).hexdigest() == expected and (size is None or size == len(data)),
+            f'{code}: 摘要或檔案大小不符')
+    return json.loads(data, object_pairs_hook=unique)
+
+
 def digest(path):
     path = Path(path)
     require(path.is_file() and not path.is_symlink(), 'integrity: 證據不是一般檔案')
@@ -73,13 +83,17 @@ def check_images(images):
 
 def raw_results(index, report):
     # 先逐筆保留原始公告，再做適用性判斷。不可只相信索引的 hits 或掃描退出碼。
-    tables = {}
+    tables, documents = {}, {}
+    for name in sorted(SCANS):
+        record = index['scans'][name]['json']
+        require(type(record['bytes']) is int, 'integrity: 缺少掃描長度')
+        documents[name] = pinned_json(record['path'], record['sha256'], 'integrity', record['bytes'])
     for name in sorted(SCANS):
         scan = index['scans'][name]
         tables[name] = {}
         report['scans'][name] = {'exit_code': scan['exit_code'], 'sha256': scan['json']['sha256'],
                                  'stderr_sha256': scan['stderr']['sha256']}
-        for result in read(scan['json']['path'])['results']:
+        for result in documents[name]['results']:
             source = result['source']['path']
             require(source.startswith('/src/') and source not in tables[name], 'raw_scan: 來源不明或重複')
             tables[name][source] = result['packages']
@@ -244,7 +258,8 @@ def check_hits(index, deps, report):
         row.update(project=project, target=target, type=kind, compileOnly=ref.get('compileOnly', False))
         hits.append(dict(project=project, file=row['source'], target=target, library=key, type=kind,
                          compileOnly=row['compileOnly'], id=row['id'], aliases=row['aliases']))
-    require(sorted(hits, key=str_key) == sorted(index['hits'], key=str_key), 'coverage: 命中索引與原始掃描不符')
+    indexed = [dict(item, aliases=sorted(item['aliases'])) for item in index['hits']]
+    require(sorted(hits, key=str_key) == sorted(indexed, key=str_key), 'coverage: 命中索引與原始掃描不符')
 
 
 def classify(index, images, policy, deps, restored, report):
@@ -260,7 +275,7 @@ def classify(index, images, policy, deps, restored, report):
         try:
             rule = rules.pop((key, row['id']), None)
             require(rule and project == policy['project'] and target == policy['target']
-                    and row['aliases'] == rule['aliases'], 'advisory: 新增、重複或未核准公告')
+                    and row['aliases'] == sorted(rule['aliases']), 'advisory: 新增、重複或未核准公告')
             row.update(url=rule['url'], fixed=rule['fixed'])
             require(kind == 'referenceassembly' and ref == {'compileOnly': True, 'compile': {name+'.dll': {}}}
                     and row['compileOnly'] is True and name.casefold() not in restored,
@@ -281,24 +296,25 @@ def classify(index, images, policy, deps, restored, report):
 
 
 def check(args, report):
-    require(digest(args.index) == args.index_sha256, 'index_sha256: 索引摘要不符')
-    require(digest(args.images) == args.images_sha256, 'images_sha256: 映像證據摘要不符')
-    index, measurements = read(args.index), read(args.images)
-    require(re.fullmatch('[0-9a-f]{40}', args.commit) and args.commit == index.get('commit') == measurements.get('commit'),
-            'commit: 必須是同一提交')
+    index = pinned_json(args.index, args.index_sha256, 'index_sha256')
+    require(re.fullmatch('[0-9a-f]{40}', args.commit) and args.commit == index.get('commit'),
+            'commit: 索引提交不符')
+    report.update(commit=args.commit, index_sha256=args.index_sha256)
+    require(set(index.get('scans', {})) == SCANS, 'coverage: 缺少完整掃描')
+    tables = raw_results(index, report)
+
+    # 映像缺件不應抹去已驗證的兩份掃描原文中任何一筆命中。
+    measurements = pinned_json(args.images, args.images_sha256, 'images_sha256')
+    require(args.commit == measurements.get('commit'), 'commit: 映像提交不符')
     images = measurements.get('images')
     check_images(images)
     policy_file = Path(__file__).with_name('advisories.json')
-    report.update(commit=args.commit, images=images, index_sha256=args.index_sha256, images_sha256=args.images_sha256,
+    report.update(images=images, images_sha256=args.images_sha256,
                   policy_sha256=digest(policy_file), scanner_image=index['scanner_image'],
                   databases={k: v['sha256'] for k, v in index['db'].items()})
-    require(set(index['scans']) == SCANS and {'npm', 'NuGet'} <= set(index['db'])
+    require({'npm', 'NuGet'} <= set(index['db'])
             and re.fullmatch(r'ghcr.io/google/osv-scanner-action@sha256:[0-9a-f]{64}', index['scanner_image']),
-            'coverage: 缺少工具、資料庫或掃描')
-    # 先確認兩份原始 JSON 的釘選資訊，以便其他證據缺漏時仍能回報全部已知命中。
-    for scan in index['scans'].values():
-        verify_files(scan['json'])
-    tables = raw_results(index, report)
+            'coverage: 缺少工具或資料庫')
     check_toolchain(index)
     verify_files(index)
     db_log = Path(index['db_verification']['path']).read_text(encoding='utf-8')
