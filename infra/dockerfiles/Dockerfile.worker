@@ -13,6 +13,7 @@ COPY src/ src/
 RUN dotnet publish src/VMTO.Worker/VMTO.Worker.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS runtime
+ARG VERSION
 LABEL org.opencontainers.image.title="VMTO Worker" \
       org.opencontainers.image.version="${VERSION:-0.2.0}" \
       org.opencontainers.image.description="VM Transfer Orchestrator — Background Worker" \

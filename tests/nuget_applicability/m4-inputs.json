@@ -1,0 +1,134 @@
+{
+  "osv": {
+    "results": [
+      {
+        "source": {
+          "path": "/src/IntegrationTests.deps.json",
+          "type": "lockfile"
+        },
+        "packages": [
+          {
+            "package": {
+              "name": "System.Text.Json",
+              "version": "10.0.0.0",
+              "ecosystem": "NuGet",
+              "purl": "pkg:nuget/System.Text.Json@10.0.0.0"
+            },
+            "groups": [
+              {
+                "ids": [
+                  "GHSA-jhxf-6qff-p2jg"
+                ],
+                "aliases": [
+                  "CVE-2026-128145",
+                  "GHSA-jhxf-6qff-p2jg"
+                ],
+                "max_severity": "7.5"
+              },
+              {
+                "ids": [
+                  "GHSA-mr7c-36pq-2g89"
+                ],
+                "aliases": [
+                  "CVE-2026-136570",
+                  "GHSA-mr7c-36pq-2g89"
+                ],
+                "max_severity": "7.5"
+              }
+            ],
+            "vulnerabilities": [
+              {
+                "id": "GHSA-jhxf-6qff-p2jg",
+                "aliases": [
+                  "CVE-2026-128145"
+                ]
+              },
+              {
+                "id": "GHSA-mr7c-36pq-2g89",
+                "aliases": [
+                  "CVE-2026-136570"
+                ]
+              }
+            ]
+          },
+          {
+            "package": {
+              "name": "xunit.assert",
+              "version": "2.9.3",
+              "ecosystem": "NuGet",
+              "purl": "pkg:nuget/xunit.assert@2.9.3"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "IntegrationTests.deps.json": {
+    "runtimeTarget": {
+      "name": ".NETCoreApp,Version=v10.0",
+      "signature": ""
+    },
+    "targets": {
+      ".NETCoreApp,Version=v10.0": {
+        "System.Text.Json/10.0.0.0": {
+          "compile": {
+            "System.Text.Json.dll": {}
+          },
+          "compileOnly": true
+        },
+        "xunit.assert/2.9.3": {
+          "runtime": {
+            "lib/net6.0/xunit.assert.dll": {
+              "assemblyVersion": "2.9.3.0",
+              "fileVersion": "2.9.3.0"
+            }
+          },
+          "compile": {
+            "lib/net6.0/xunit.assert.dll": {}
+          }
+        }
+      }
+    },
+    "libraries": {
+      "System.Text.Json/10.0.0.0": {
+        "type": "referenceassembly",
+        "serviceable": false,
+        "sha512": ""
+      },
+      "xunit.assert/2.9.3": {
+        "type": "package",
+        "serviceable": true,
+        "sha512": "sha512-/Kq28fCE7MjOV42YLVRAJzRF0WmEqsmflm0cfpMjGtzQ2lR5mYVj1/i0Y8uDAOLczkL3/jArrwehfMD0YogMAA==",
+        "path": "xunit.assert/2.9.3",
+        "hashPath": "xunit.assert.2.9.3.nupkg.sha512"
+      }
+    }
+  },
+  "project.assets.json": {
+    "version": 4,
+    "targets": {
+      "net10.0": {
+        "xunit.assert/2.9.3": {
+          "type": "package",
+          "compile": {
+            "lib/net6.0/xunit.assert.dll": {
+              "related": ".xml"
+            }
+          },
+          "runtime": {
+            "lib/net6.0/xunit.assert.dll": {
+              "related": ".xml"
+            }
+          }
+        }
+      }
+    },
+    "libraries": {
+      "xunit.assert/2.9.3": {
+        "type": "package",
+        "sha512": "/Kq28fCE7MjOV42YLVRAJzRF0WmEqsmflm0cfpMjGtzQ2lR5mYVj1/i0Y8uDAOLczkL3/jArrwehfMD0YogMAA==",
+        "path": "xunit.assert/2.9.3"
+      }
+    }
+  }
+}
