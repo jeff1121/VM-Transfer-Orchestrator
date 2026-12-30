@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/dotnet/sdk:10.0-preview AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405 AS build
 WORKDIR /src
 COPY *.sln Directory.Build.props ./
 COPY src/VMTO.Shared/*.csproj src/VMTO.Shared/
@@ -12,7 +12,8 @@ RUN dotnet restore src/VMTO.API/VMTO.API.csproj
 COPY src/ src/
 RUN dotnet publish src/VMTO.API/VMTO.API.csproj -c Release -o /app --no-restore
 
-FROM mcr.microsoft.com/dotnet/aspnet:10.0-preview AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:10.0.16 AS runtime
+ARG VERSION
 LABEL org.opencontainers.image.title="VMTO API" \
       org.opencontainers.image.version="${VERSION:-0.2.0}" \
       org.opencontainers.image.description="VM Transfer Orchestrator — API Server" \
