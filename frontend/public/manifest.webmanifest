@@ -1,0 +1,19 @@
+{
+  "name": "VMTO Transfer Orchestrator",
+  "short_name": "VMTO",
+  "description": "VM Transfer Orchestrator",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#1a1a2e",
+  "lang": "en",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

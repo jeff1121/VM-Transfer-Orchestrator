@@ -1,0 +1,19 @@
+{
+  "name": "Hyper-Modern Glassmorphic Dashboard",
+  "short_name": "App",
+  "description": "Enterprise Hyper-Modern Glassmorphism & Neumorphism Dashboard Template",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0e17",
+  "theme_color": "#1e1b4b",
+  "lang": "en",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
