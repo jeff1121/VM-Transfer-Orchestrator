@@ -41,21 +41,35 @@ async function handleLogin() {
 <template>
   <div class="login-page">
     <!-- Ambient Background Lighting Orbs -->
-    <div class="ambient-orb orb-1"></div>
-    <div class="ambient-orb orb-2"></div>
+    <div class="ambient-orb orb-1" />
+    <div class="ambient-orb orb-2" />
 
     <div class="glass-card login-card">
       <div class="brand-header">
         <div class="brand-badge">
-          <img src="/logo.png" alt="VMTO Logo" class="brand-logo-img" />
+          <img
+            src="/logo.png"
+            alt="VMTO Logo"
+            class="brand-logo-img"
+          >
         </div>
-        <h1 class="brand-title">VMTO</h1>
-        <p class="brand-subtitle">Transfer Orchestrator</p>
+        <h1 class="brand-title">
+          VMTO
+        </h1>
+        <p class="brand-subtitle">
+          Transfer Orchestrator
+        </p>
       </div>
 
-      <form class="login-form" @submit.prevent="handleLogin">
+      <form
+        class="login-form"
+        @submit.prevent="handleLogin"
+      >
         <div class="form-group">
-          <label for="username" class="form-label">{{ t('auth.username') }}</label>
+          <label
+            for="username"
+            class="form-label"
+          >{{ t('auth.username') }}</label>
           <input
             id="username"
             v-model="userName"
@@ -63,11 +77,14 @@ async function handleLogin() {
             class="neu-input"
             :placeholder="t('auth.username')"
             autocomplete="username"
-          />
+          >
         </div>
 
         <div class="form-group">
-          <label for="password" class="form-label">{{ t('auth.password') }}</label>
+          <label
+            for="password"
+            class="form-label"
+          >{{ t('auth.password') }}</label>
           <input
             id="password"
             v-model="password"
@@ -75,12 +92,21 @@ async function handleLogin() {
             class="neu-input"
             :placeholder="t('auth.password')"
             autocomplete="current-password"
-          />
+          >
         </div>
 
-        <div v-if="errorMessage" class="neu-banner banner-error">{{ errorMessage }}</div>
+        <div
+          v-if="errorMessage"
+          class="neu-banner banner-error"
+        >
+          {{ errorMessage }}
+        </div>
 
-        <button type="submit" class="neu-btn btn-primary full-width" :disabled="loading">
+        <button
+          type="submit"
+          class="neu-btn btn-primary full-width"
+          :disabled="loading"
+        >
           <span>{{ loading ? '⏳ ' + t('auth.loggingIn') : '🚀 ' + t('auth.login') }}</span>
         </button>
       </form>

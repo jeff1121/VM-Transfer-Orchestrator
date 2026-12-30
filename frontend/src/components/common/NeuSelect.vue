@@ -121,7 +121,10 @@ onUnmounted(() => {
       @click="toggleDropdown"
     >
       <div class="selected-content">
-        <span v-if="displayIcon" class="opt-icon">{{ displayIcon }}</span>
+        <span
+          v-if="displayIcon"
+          class="opt-icon"
+        >{{ displayIcon }}</span>
         <span :class="['selected-label', { 'is-placeholder': !selectedOption }]">
           {{ displayText }}
         </span>
@@ -133,7 +136,10 @@ onUnmounted(() => {
 
     <!-- Floating Glassmorphic Popover Menu -->
     <transition name="popover-slide">
-      <div v-if="isOpen" class="neu-select-menu">
+      <div
+        v-if="isOpen"
+        class="neu-select-menu"
+      >
         <div class="menu-scroll-container">
           <div
             v-for="opt in options"
@@ -148,10 +154,16 @@ onUnmounted(() => {
             @click.stop="selectOption(opt)"
           >
             <div class="opt-left">
-              <span v-if="opt.icon" class="opt-icon">{{ opt.icon }}</span>
+              <span
+                v-if="opt.icon"
+                class="opt-icon"
+              >{{ opt.icon }}</span>
               <span class="opt-label">{{ opt.label }}</span>
             </div>
-            <span v-if="opt.value === modelValue" class="check-icon">✓</span>
+            <span
+              v-if="opt.value === modelValue"
+              class="check-icon"
+            >✓</span>
           </div>
         </div>
       </div>

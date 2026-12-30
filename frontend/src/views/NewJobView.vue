@@ -221,8 +221,12 @@ onMounted(() => connectionsStore.fetchConnections())
   <div class="wizard-container">
     <!-- Wizard Header -->
     <div class="wizard-header">
-      <h1 class="wizard-title">🚀 {{ t('jobs.title') }}</h1>
-      <p class="wizard-subtitle">Orchestrate full automated virtual machine transfer across hypervisors.</p>
+      <h1 class="wizard-title">
+        🚀 {{ t('jobs.title') }}
+      </h1>
+      <p class="wizard-subtitle">
+        Orchestrate full automated virtual machine transfer across hypervisors.
+      </p>
     </div>
 
     <!-- Stepper Progress (Neumorphic Pills) -->
@@ -239,14 +243,25 @@ onMounted(() => connectionsStore.fetchConnections())
         <span class="stepper-label">
           {{ s === 1 ? 'Source' : s === 2 ? 'Target' : s === 3 ? 'Storage' : s === 4 ? 'Config' : 'Review' }}
         </span>
-        <div v-if="s < totalSteps" class="stepper-line"></div>
+        <div
+          v-if="s < totalSteps"
+          class="stepper-line"
+        />
       </div>
     </div>
 
     <!-- Step 1: Select Source VM -->
-    <transition name="fade" mode="out-in">
-      <div v-if="currentStep === 1" class="glass-card step-card">
-        <h2 class="step-title">📍 {{ t('jobs.selectSource') }}</h2>
+    <transition
+      name="fade"
+      mode="out-in"
+    >
+      <div
+        v-if="currentStep === 1"
+        class="glass-card step-card"
+      >
+        <h2 class="step-title">
+          📍 {{ t('jobs.selectSource') }}
+        </h2>
 
         <div class="form-group">
           <label class="form-label">{{ t('jobs.selectSource') }}</label>
@@ -258,10 +273,23 @@ onMounted(() => connectionsStore.fetchConnections())
           />
         </div>
 
-        <div v-if="form.sourceConnectionId" class="vm-selection-box">
+        <div
+          v-if="form.sourceConnectionId"
+          class="vm-selection-box"
+        >
           <label class="form-label">{{ t('jobs.selectVm') }}</label>
-          <div v-if="loadingVms" class="loading-bar">🌀 {{ t('common.loading') }}</div>
-          <div v-else-if="vmLoadError" class="neu-banner banner-error">{{ vmLoadError }}</div>
+          <div
+            v-if="loadingVms"
+            class="loading-bar"
+          >
+            🌀 {{ t('common.loading') }}
+          </div>
+          <div
+            v-else-if="vmLoadError"
+            class="neu-banner banner-error"
+          >
+            {{ vmLoadError }}
+          </div>
           <NeuSelect
             v-else
             v-model="selectedVmId"
@@ -270,7 +298,10 @@ onMounted(() => connectionsStore.fetchConnections())
             full-width
           />
 
-          <div v-if="selectedVm" class="vm-preview-card">
+          <div
+            v-if="selectedVm"
+            class="vm-preview-card"
+          >
             <div class="preview-header">
               <span class="preview-tag">SELECTED VM PROFILE</span>
               <span class="vm-name">{{ selectedVm.name }}</span>
@@ -285,7 +316,10 @@ onMounted(() => connectionsStore.fetchConnections())
                 <span class="spec-val">{{ selectedVm.diskKeys.join(', ') }}</span>
               </div>
             </div>
-            <p v-if="isHyperVSource" class="hint-msg">
+            <p
+              v-if="isHyperVSource"
+              class="hint-msg"
+            >
               ℹ️ {{ t('jobs.offlineExportHint') }}
             </p>
           </div>
@@ -293,8 +327,13 @@ onMounted(() => connectionsStore.fetchConnections())
       </div>
 
       <!-- Step 2: Target Hypervisor -->
-      <div v-else-if="currentStep === 2" class="glass-card step-card">
-        <h2 class="step-title">🎯 {{ t('jobs.selectTarget') }}</h2>
+      <div
+        v-else-if="currentStep === 2"
+        class="glass-card step-card"
+      >
+        <h2 class="step-title">
+          🎯 {{ t('jobs.selectTarget') }}
+        </h2>
 
         <div class="form-group">
           <label class="form-label">{{ t('jobs.selectTarget') }}</label>
@@ -308,8 +347,13 @@ onMounted(() => connectionsStore.fetchConnections())
       </div>
 
       <!-- Step 3: Staging Artifact Storage -->
-      <div v-else-if="currentStep === 3" class="glass-card step-card">
-        <h2 class="step-title">📦 {{ t('jobs.storageSettings') }}</h2>
+      <div
+        v-else-if="currentStep === 3"
+        class="glass-card step-card"
+      >
+        <h2 class="step-title">
+          📦 {{ t('jobs.storageSettings') }}
+        </h2>
 
         <div class="form-grid">
           <div class="form-group">
@@ -323,24 +367,41 @@ onMounted(() => connectionsStore.fetchConnections())
 
           <div class="form-group">
             <label class="form-label">{{ t('connections.host') }}</label>
-            <input v-model="form.storageTarget.endpoint" class="neu-input" placeholder="http://minio:9000" />
+            <input
+              v-model="form.storageTarget.endpoint"
+              class="neu-input"
+              placeholder="http://minio:9000"
+            >
           </div>
 
           <div class="form-group">
             <label class="form-label">Bucket / Path</label>
-            <input v-model="form.storageTarget.bucketOrPath" class="neu-input" placeholder="vmto-artifacts" />
+            <input
+              v-model="form.storageTarget.bucketOrPath"
+              class="neu-input"
+              placeholder="vmto-artifacts"
+            >
           </div>
 
           <div class="form-group">
             <label class="form-label">Region (Optional)</label>
-            <input v-model="form.storageTarget.region" class="neu-input" placeholder="us-east-1" />
+            <input
+              v-model="form.storageTarget.region"
+              class="neu-input"
+              placeholder="us-east-1"
+            >
           </div>
         </div>
       </div>
 
       <!-- Step 4: Migration Strategy & Pre-flight -->
-      <div v-else-if="currentStep === 4" class="glass-card step-card">
-        <h2 class="step-title">⚙️ {{ t('jobs.migrationOptions') }}</h2>
+      <div
+        v-else-if="currentStep === 4"
+        class="glass-card step-card"
+      >
+        <h2 class="step-title">
+          ⚙️ {{ t('jobs.migrationOptions') }}
+        </h2>
 
         <div class="form-grid">
           <div class="form-group">
@@ -364,20 +425,32 @@ onMounted(() => connectionsStore.fetchConnections())
 
           <div class="form-group full-width">
             <label class="neu-checkbox">
-              <input type="checkbox" v-model="form.options.verifyChecksum" />
-              <span class="checkbox-box"></span>
+              <input
+                v-model="form.options.verifyChecksum"
+                type="checkbox"
+              >
+              <span class="checkbox-box" />
               <span class="checkbox-text">{{ t('jobs.verifyChecksum') }}</span>
             </label>
           </div>
 
           <div class="form-group">
             <label class="form-label">{{ t('jobs.maxRetries') }}</label>
-            <input type="number" v-model.number="form.options.maxRetries" class="neu-input" min="0" max="10" />
+            <input
+              v-model.number="form.options.maxRetries"
+              type="number"
+              class="neu-input"
+              min="0"
+              max="10"
+            >
           </div>
         </div>
 
         <!-- Hyper-V Pre-flight Panel -->
-        <div v-if="isHyperVSource" class="preflight-glass-panel">
+        <div
+          v-if="isHyperVSource"
+          class="preflight-glass-panel"
+        >
           <div class="preflight-top">
             <div class="preflight-title">
               <span>🛡️</span>
@@ -392,21 +465,42 @@ onMounted(() => connectionsStore.fetchConnections())
             </button>
           </div>
 
-          <div v-if="preflightError" class="neu-banner banner-error">{{ preflightError }}</div>
+          <div
+            v-if="preflightError"
+            class="neu-banner banner-error"
+          >
+            {{ preflightError }}
+          </div>
 
-          <div v-if="preflightResult" :class="['preflight-status-card', preflightPassed ? 'passed' : 'failed']">
+          <div
+            v-if="preflightResult"
+            :class="['preflight-status-card', preflightPassed ? 'passed' : 'failed']"
+          >
             <div class="status-summary">
               <span class="status-icon">{{ preflightPassed ? '✅' : '❌' }}</span>
               <span>{{ preflightPassed ? t('jobs.preflight.allPassed') : t('jobs.preflight.hasFailures') }}</span>
             </div>
 
             <div class="check-items-list">
-              <div v-for="item in preflightResult.items" :key="item.name" :class="['check-item', item.isPassed ? 'ok' : 'bad']">
+              <div
+                v-for="item in preflightResult.items"
+                :key="item.name"
+                :class="['check-item', item.isPassed ? 'ok' : 'bad']"
+              >
                 <span class="item-badge">{{ item.isPassed ? 'PASS' : 'FAIL' }}</span>
                 <div class="item-content">
-                  <div class="item-name">{{ t(`jobs.preflight.items.${item.name}`, item.name) }}</div>
-                  <div class="item-msg">{{ item.message }}</div>
-                  <div v-if="item.details" class="item-details">{{ item.details }}</div>
+                  <div class="item-name">
+                    {{ t(`jobs.preflight.items.${item.name}`, item.name) }}
+                  </div>
+                  <div class="item-msg">
+                    {{ item.message }}
+                  </div>
+                  <div
+                    v-if="item.details"
+                    class="item-details"
+                  >
+                    {{ item.details }}
+                  </div>
                 </div>
               </div>
             </div>
@@ -415,8 +509,13 @@ onMounted(() => connectionsStore.fetchConnections())
       </div>
 
       <!-- Step 5: Review & Submit -->
-      <div v-else-if="currentStep === 5" class="glass-card step-card">
-        <h2 class="step-title">📋 {{ t('jobs.reviewSubmit') }}</h2>
+      <div
+        v-else-if="currentStep === 5"
+        class="glass-card step-card"
+      >
+        <h2 class="step-title">
+          📋 {{ t('jobs.reviewSubmit') }}
+        </h2>
 
         <div class="review-grid">
           <div class="review-item">
@@ -460,13 +559,22 @@ onMounted(() => connectionsStore.fetchConnections())
           </div>
         </div>
 
-        <div v-if="submitError" class="neu-banner banner-error">{{ submitError }}</div>
+        <div
+          v-if="submitError"
+          class="neu-banner banner-error"
+        >
+          {{ submitError }}
+        </div>
       </div>
     </transition>
 
     <!-- Wizard Actions Footer -->
     <div class="wizard-footer">
-      <button v-if="currentStep > 1" class="neu-btn btn-secondary" @click="prev">
+      <button
+        v-if="currentStep > 1"
+        class="neu-btn btn-secondary"
+        @click="prev"
+      >
         <span>← {{ t('jobs.prev') }}</span>
       </button>
 

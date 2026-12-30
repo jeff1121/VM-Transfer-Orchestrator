@@ -98,17 +98,28 @@ onMounted(async () => {
   <div class="job-detail-container">
     <!-- Top Nav Back -->
     <div class="nav-back">
-      <button class="neu-back-btn" @click="router.push('/')">
+      <button
+        class="neu-back-btn"
+        @click="router.push('/')"
+      >
         <span>← {{ t('nav.dashboard') }}</span>
       </button>
     </div>
 
-    <div v-if="loading" class="glass-card loading-state">
+    <div
+      v-if="loading"
+      class="glass-card loading-state"
+    >
       <span class="spinner">🌀</span>
       <p>{{ t('common.loading') }}</p>
     </div>
 
-    <div v-else-if="error" class="neu-banner banner-error">{{ error }}</div>
+    <div
+      v-else-if="error"
+      class="neu-banner banner-error"
+    >
+      {{ error }}
+    </div>
 
     <template v-else-if="job">
       <!-- Main Overview Hero Card -->
@@ -137,7 +148,10 @@ onMounted(async () => {
             <span class="progress-percent">{{ job.progress }}%</span>
           </div>
           <div class="glass-progress-track large">
-            <div class="glass-progress-bar" :style="{ width: job.progress + '%' }"></div>
+            <div
+              class="glass-progress-bar"
+              :style="{ width: job.progress + '%' }"
+            />
           </div>
         </div>
 
@@ -159,16 +173,36 @@ onMounted(async () => {
 
         <!-- Action Buttons -->
         <div class="hero-actions">
-          <button v-if="canPause" class="neu-action-btn pause-btn" :disabled="actionLoading" @click="doAction('pause')">
+          <button
+            v-if="canPause"
+            class="neu-action-btn pause-btn"
+            :disabled="actionLoading"
+            @click="doAction('pause')"
+          >
             <span>⏸️ {{ t('jobs.pause') }}</span>
           </button>
-          <button v-if="canResume" class="neu-action-btn resume-btn" :disabled="actionLoading" @click="doAction('resume')">
+          <button
+            v-if="canResume"
+            class="neu-action-btn resume-btn"
+            :disabled="actionLoading"
+            @click="doAction('resume')"
+          >
             <span>▶️ {{ t('jobs.resume') }}</span>
           </button>
-          <button v-if="canRetry" class="neu-action-btn retry-btn" :disabled="actionLoading" @click="doAction('retry')">
+          <button
+            v-if="canRetry"
+            class="neu-action-btn retry-btn"
+            :disabled="actionLoading"
+            @click="doAction('retry')"
+          >
             <span>🔄 {{ t('jobs.retryShort') }}</span>
           </button>
-          <button v-if="canCancel" class="neu-action-btn cancel-btn" :disabled="actionLoading" @click="doAction('cancel')">
+          <button
+            v-if="canCancel"
+            class="neu-action-btn cancel-btn"
+            :disabled="actionLoading"
+            @click="doAction('cancel')"
+          >
             <span>🚫 {{ t('jobs.cancelShort') }}</span>
           </button>
         </div>
@@ -199,15 +233,24 @@ onMounted(async () => {
 
             <div class="step-progress-row">
               <div class="glass-progress-track">
-                <div class="glass-progress-bar" :style="{ width: step.progress + '%' }"></div>
+                <div
+                  class="glass-progress-bar"
+                  :style="{ width: step.progress + '%' }"
+                />
               </div>
               <span class="step-pct">{{ step.progress }}%</span>
             </div>
 
-            <div v-if="step.retryCount > 0" class="step-retry-text">
+            <div
+              v-if="step.retryCount > 0"
+              class="step-retry-text"
+            >
               ⚠️ {{ t('jobs.retryCount') }}: {{ step.retryCount }}
             </div>
-            <div v-if="step.errorMessage" class="step-error-banner">
+            <div
+              v-if="step.errorMessage"
+              class="step-error-banner"
+            >
               {{ step.errorMessage }}
             </div>
           </div>
