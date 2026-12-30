@@ -133,7 +133,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div id="app" :class="['app-layout', { 'auth-layout': isAuthPage }]">
+  <div
+    id="app"
+    :class="['app-layout', { 'auth-layout': isAuthPage }]"
+  >
     <!-- Unauthenticated / Login View: Pure Centered Layout -->
     <template v-if="isAuthPage">
       <main class="auth-page-wrapper">
@@ -161,7 +164,11 @@ onUnmounted(() => {
           <div class="sidebar-brand">
             <div class="brand-badge">
               <div class="brand-logo-container">
-                <img src="/logo.png" alt="VMTO Logo" class="brand-sidebar-logo" />
+                <img
+                  src="/logo.png"
+                  alt="VMTO Logo"
+                  class="brand-sidebar-logo"
+                >
               </div>
               <div class="brand-text">
                 <span class="brand-title">VMTO</span>
@@ -189,14 +196,17 @@ onUnmounted(() => {
           >
             <span class="nav-icon">{{ link.icon }}</span>
             <span class="nav-label">{{ link.label }}</span>
-            <div class="nav-active-glow"></div>
+            <div class="nav-active-glow" />
           </RouterLink>
         </nav>
 
         <div class="sidebar-footer">
-          <div class="cluster-status-card" :title="!isSidebarExpanded ? (signalRStore.connected ? '即時連線中' : '連線中斷') : ''">
+          <div
+            class="cluster-status-card"
+            :title="!isSidebarExpanded ? (signalRStore.connected ? '即時連線中' : '連線中斷') : ''"
+          >
             <div class="status-indicator">
-              <span :class="['pulse-dot', signalRStore.connected ? 'online' : 'offline']"></span>
+              <span :class="['pulse-dot', signalRStore.connected ? 'online' : 'offline']" />
               <span class="status-text">{{ signalRStore.connected ? t('common.online') : t('common.offline') }}</span>
             </div>
             <div class="latency-text">
@@ -206,13 +216,20 @@ onUnmounted(() => {
         </div>
       </aside>
 
-      <div v-if="mobileMenuOpen" class="mobile-overlay" @click="mobileMenuOpen = false"></div>
+      <div
+        v-if="mobileMenuOpen"
+        class="mobile-overlay"
+        @click="mobileMenuOpen = false"
+      />
 
       <!-- Main Content Container -->
       <div :class="['main-wrapper', { 'sidebar-mini-offset': !sidebarPinned }]">
         <header class="glass-topbar">
           <div class="topbar-left">
-            <button class="neu-icon-btn mobile-toggle" @click="toggleMobileMenu">
+            <button
+              class="neu-icon-btn mobile-toggle"
+              @click="toggleMobileMenu"
+            >
               <span>☰</span>
             </button>
             <div class="breadcrumb-trail">
@@ -239,7 +256,10 @@ onUnmounted(() => {
               @click="toggleNotificationDrawer"
             >
               <span>🔔</span>
-              <span v-if="notificationsStore.unreadCount > 0" class="bell-badge">
+              <span
+                v-if="notificationsStore.unreadCount > 0"
+                class="bell-badge"
+              >
                 {{ notificationsStore.unreadCount }}
               </span>
             </button>
@@ -248,12 +268,23 @@ onUnmounted(() => {
 
         <!-- Reconnect Banner -->
         <transition name="fade">
-          <div v-if="signalRStore.showReconnectBanner" class="neu-banner banner-warning">
+          <div
+            v-if="signalRStore.showReconnectBanner"
+            class="neu-banner banner-warning"
+          >
             <span>⚠️ {{ t('signalr.reconnecting', { seconds: signalRStore.reconnectInSeconds }) }}</span>
           </div>
-          <div v-else-if="signalRStore.manualRefreshRequired" class="neu-banner banner-error">
+          <div
+            v-else-if="signalRStore.manualRefreshRequired"
+            class="neu-banner banner-error"
+          >
             <span>🚨 {{ t('signalr.manualRefresh') }}</span>
-            <button class="neu-btn btn-sm btn-primary" @click="refreshPage">{{ t('signalr.refreshNow') }}</button>
+            <button
+              class="neu-btn btn-sm btn-primary"
+              @click="refreshPage"
+            >
+              {{ t('signalr.refreshNow') }}
+            </button>
           </div>
         </transition>
 
@@ -269,7 +300,7 @@ onUnmounted(() => {
           v-if="notificationDrawerOpen"
           class="drawer-backdrop"
           @click="closeNotificationDrawer"
-        ></div>
+        />
       </transition>
 
       <!-- Notification Drawer -->
@@ -280,12 +311,26 @@ onUnmounted(() => {
             <h3>{{ t('notifications.title') }}</h3>
           </div>
           <div class="drawer-actions">
-            <button class="neu-text-btn" @click="markAllRead">{{ t('notifications.markAllRead') }}</button>
-            <button class="drawer-close-btn" title="關閉通知 (Esc)" @click="closeNotificationDrawer">✕</button>
+            <button
+              class="neu-text-btn"
+              @click="markAllRead"
+            >
+              {{ t('notifications.markAllRead') }}
+            </button>
+            <button
+              class="drawer-close-btn"
+              title="關閉通知 (Esc)"
+              @click="closeNotificationDrawer"
+            >
+              ✕
+            </button>
           </div>
         </div>
 
-        <div v-if="notificationsStore.items.length === 0" class="drawer-empty">
+        <div
+          v-if="notificationsStore.items.length === 0"
+          class="drawer-empty"
+        >
           <span class="empty-icon">✨</span>
           <p>{{ t('notifications.empty') }}</p>
         </div>
@@ -301,14 +346,21 @@ onUnmounted(() => {
               <span class="notice-tag">{{ t(`notifications.types.${categoryKey(item.category)}`) }}</span>
               <span class="notice-time">{{ new Date(item.createdAt).toLocaleTimeString() }}</span>
             </div>
-            <div class="notice-message">{{ item.message }}</div>
+            <div class="notice-message">
+              {{ item.message }}
+            </div>
           </div>
         </div>
       </aside>
 
       <!-- Mobile Bottom Navigation -->
       <nav class="glass-bottom-nav">
-        <RouterLink v-for="link in mobileBottomLinks" :key="link.to" :to="link.to" class="bottom-item">
+        <RouterLink
+          v-for="link in mobileBottomLinks"
+          :key="link.to"
+          :to="link.to"
+          class="bottom-item"
+        >
           <span class="bottom-icon">{{ link.icon }}</span>
           <span class="bottom-label">{{ link.label }}</span>
         </RouterLink>
@@ -318,7 +370,11 @@ onUnmounted(() => {
     <!-- Toast Notifications (Always Global) -->
     <div class="toast-stack">
       <transition-group name="toast">
-        <div v-for="toast in notificationsStore.toasts" :key="toast.id" :class="['glass-toast', toast.type]">
+        <div
+          v-for="toast in notificationsStore.toasts"
+          :key="toast.id"
+          :class="['glass-toast', toast.type]"
+        >
           <span class="toast-icon">{{ toast.type === 'success' ? '✅' : toast.type === 'error' ? '❌' : 'ℹ️' }}</span>
           <span class="toast-text">{{ toast.message }}</span>
         </div>

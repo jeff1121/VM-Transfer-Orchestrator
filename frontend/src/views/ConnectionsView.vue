@@ -89,24 +89,40 @@ onMounted(() => connectionsStore.fetchConnections())
   <div class="connections-container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">{{ t('connections.title') }}</h1>
-        <p class="page-subtitle">Configure hypervisor endpoints and credential management for source and target platforms.</p>
+        <h1 class="page-title">
+          {{ t('connections.title') }}
+        </h1>
+        <p class="page-subtitle">
+          Configure hypervisor endpoints and credential management for source and target platforms.
+        </p>
       </div>
 
-      <button class="neu-btn btn-primary" @click="showForm = !showForm">
+      <button
+        class="neu-btn btn-primary"
+        @click="showForm = !showForm"
+      >
         <span>{{ showForm ? t('common.cancel') : `➕ ${t('connections.addConnection')}` }}</span>
       </button>
     </div>
 
     <!-- Create Connection Modal/Panel -->
     <transition name="expand">
-      <div v-if="showForm" class="glass-card form-panel">
-        <h2 class="form-title">⚡ {{ t('connections.addConnection') }}</h2>
+      <div
+        v-if="showForm"
+        class="glass-card form-panel"
+      >
+        <h2 class="form-title">
+          ⚡ {{ t('connections.addConnection') }}
+        </h2>
 
         <div class="form-grid">
           <div class="form-group">
             <label class="form-label">{{ t('connections.name') }}</label>
-            <input v-model="newConn.name" class="neu-input" placeholder="e.g. vCenter Production DC-1" />
+            <input
+              v-model="newConn.name"
+              class="neu-input"
+              placeholder="e.g. vCenter Production DC-1"
+            >
           </div>
 
           <div class="form-group">
@@ -120,7 +136,11 @@ onMounted(() => connectionsStore.fetchConnections())
 
           <div class="form-group full-width">
             <label class="form-label">{{ t('connections.host') }}</label>
-            <input v-model="newConn.endpoint" class="neu-input" :placeholder="endpointHint" />
+            <input
+              v-model="newConn.endpoint"
+              class="neu-input"
+              :placeholder="endpointHint"
+            >
             <span class="hint-text">{{ endpointHint }}</span>
           </div>
 
@@ -131,14 +151,22 @@ onMounted(() => connectionsStore.fetchConnections())
               type="password"
               class="neu-input"
               placeholder="API Token / Secret Key / Password"
-            />
+            >
           </div>
         </div>
 
-        <div v-if="formError" class="neu-banner banner-error">{{ formError }}</div>
+        <div
+          v-if="formError"
+          class="neu-banner banner-error"
+        >
+          {{ formError }}
+        </div>
 
         <div class="form-actions">
-          <button class="neu-btn btn-secondary" @click="showForm = false; resetForm()">
+          <button
+            class="neu-btn btn-secondary"
+            @click="showForm = false; resetForm()"
+          >
             {{ t('common.cancel') }}
           </button>
           <button
@@ -153,18 +181,39 @@ onMounted(() => connectionsStore.fetchConnections())
     </transition>
 
     <!-- Error Banners -->
-    <div v-if="connectionsStore.error" class="neu-banner banner-error">{{ connectionsStore.error }}</div>
-    <div v-if="validateError" class="neu-banner banner-error">{{ validateError }}</div>
-    <div v-if="deleteError" class="neu-banner banner-error">{{ deleteError }}</div>
+    <div
+      v-if="connectionsStore.error"
+      class="neu-banner banner-error"
+    >
+      {{ connectionsStore.error }}
+    </div>
+    <div
+      v-if="validateError"
+      class="neu-banner banner-error"
+    >
+      {{ validateError }}
+    </div>
+    <div
+      v-if="deleteError"
+      class="neu-banner banner-error"
+    >
+      {{ deleteError }}
+    </div>
 
     <!-- Table Container -->
     <div class="glass-card table-card">
-      <div v-if="connectionsStore.loading" class="loading-state">
+      <div
+        v-if="connectionsStore.loading"
+        class="loading-state"
+      >
         <span class="spinner">🌀</span>
         <p>{{ t('common.loading') }}</p>
       </div>
 
-      <div v-else class="table-wrapper">
+      <div
+        v-else
+        class="table-wrapper"
+      >
         <table class="glass-table">
           <thead>
             <tr>
@@ -172,12 +221,21 @@ onMounted(() => connectionsStore.fetchConnections())
               <th>{{ t('connections.type') }}</th>
               <th>{{ t('connections.host') }}</th>
               <th>{{ t('connections.validated') }}</th>
-              <th class="text-right">{{ t('common.actions') }}</th>
+              <th class="text-right">
+                {{ t('common.actions') }}
+              </th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in connectionsStore.connections" :key="c.id" class="table-row">
-              <td :data-label="t('connections.name')" class="name-cell">
+            <tr
+              v-for="c in connectionsStore.connections"
+              :key="c.id"
+              class="table-row"
+            >
+              <td
+                :data-label="t('connections.name')"
+                class="name-cell"
+              >
                 <span class="conn-name">{{ c.name }}</span>
               </td>
               <td :data-label="t('connections.type')">
@@ -186,15 +244,24 @@ onMounted(() => connectionsStore.fetchConnections())
                   <span>{{ t(`connections.types.${c.type}`) }}</span>
                 </span>
               </td>
-              <td :data-label="t('connections.host')" class="endpoint-cell">
+              <td
+                :data-label="t('connections.host')"
+                class="endpoint-cell"
+              >
                 <code>{{ c.endpoint }}</code>
               </td>
-              <td :data-label="t('connections.validated')" class="time-cell">
+              <td
+                :data-label="t('connections.validated')"
+                class="time-cell"
+              >
                 <span :class="c.validatedAt ? 'status-validated' : 'status-unvalidated'">
                   {{ c.validatedAt ? '✅ ' : '⚠️ ' }}{{ formatDate(c.validatedAt) }}
                 </span>
               </td>
-              <td :data-label="t('common.actions')" class="actions-cell">
+              <td
+                :data-label="t('common.actions')"
+                class="actions-cell"
+              >
                 <button
                   class="action-btn validate-btn"
                   :disabled="validating === c.id"
@@ -215,7 +282,10 @@ onMounted(() => connectionsStore.fetchConnections())
             </tr>
 
             <tr v-if="connectionsStore.connections.length === 0">
-              <td colspan="5" class="empty-state">
+              <td
+                colspan="5"
+                class="empty-state"
+              >
                 <span class="empty-icon">🔌</span>
                 <p>{{ t('common.noData') }}</p>
               </td>

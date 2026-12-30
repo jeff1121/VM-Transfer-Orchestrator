@@ -108,38 +108,70 @@ onMounted(() => {
   <div class="audit-container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">🛡️ {{ t('audit.title') }}</h1>
-        <p class="page-subtitle">Security audit trail, governance timeline, and immutable event logging.</p>
+        <h1 class="page-title">
+          🛡️ {{ t('audit.title') }}
+        </h1>
+        <p class="page-subtitle">
+          Security audit trail, governance timeline, and immutable event logging.
+        </p>
       </div>
 
-      <button class="neu-btn btn-export" @click="exportCsv">
+      <button
+        class="neu-btn btn-export"
+        @click="exportCsv"
+      >
         <span>📥 {{ t('audit.exportCsv') }}</span>
       </button>
     </div>
 
     <!-- Summary KPI Cards -->
-    <div v-if="store.summary" class="kpi-grid">
+    <div
+      v-if="store.summary"
+      class="kpi-grid"
+    >
       <div class="glass-card kpi-card card-recent">
-        <div class="kpi-icon-box">⚡</div>
+        <div class="kpi-icon-box">
+          ⚡
+        </div>
         <div class="kpi-info">
-          <div class="kpi-value">{{ store.summary.recentCount }}</div>
-          <div class="kpi-label">{{ t('audit.summary.recentCount') }}</div>
+          <div class="kpi-value">
+            {{ store.summary.recentCount }}
+          </div>
+          <div class="kpi-label">
+            {{ t('audit.summary.recentCount') }}
+          </div>
         </div>
       </div>
 
       <div class="glass-card kpi-card card-total">
-        <div class="kpi-icon-box">📊</div>
+        <div class="kpi-icon-box">
+          📊
+        </div>
         <div class="kpi-info">
-          <div class="kpi-value">{{ store.summary.totalCount }}</div>
-          <div class="kpi-label">{{ t('audit.summary.totalCount') }}</div>
+          <div class="kpi-value">
+            {{ store.summary.totalCount }}
+          </div>
+          <div class="kpi-label">
+            {{ t('audit.summary.totalCount') }}
+          </div>
         </div>
       </div>
 
-      <div v-for="([action, count]) in topActions" :key="action" class="glass-card kpi-card card-action">
-        <div class="kpi-icon-box">📌</div>
+      <div
+        v-for="([action, count]) in topActions"
+        :key="action"
+        class="glass-card kpi-card card-action"
+      >
+        <div class="kpi-icon-box">
+          📌
+        </div>
         <div class="kpi-info">
-          <div class="kpi-value">{{ count }}</div>
-          <div class="kpi-label">{{ action }}</div>
+          <div class="kpi-value">
+            {{ count }}
+          </div>
+          <div class="kpi-label">
+            {{ action }}
+          </div>
         </div>
       </div>
     </div>
@@ -147,29 +179,75 @@ onMounted(() => {
     <!-- Glass Filter Bar -->
     <div class="glass-card filter-panel">
       <div class="filter-grid">
-        <input v-model="filters.action" :placeholder="t('audit.action')" class="neu-input" @keyup.enter="search" />
-        <input v-model="filters.entityType" :placeholder="t('audit.entityType')" class="neu-input" @keyup.enter="search" />
-        <input v-model="filters.userId" :placeholder="t('audit.userId')" class="neu-input" @keyup.enter="search" />
-        <input v-model="filters.from" type="date" class="neu-input" :title="t('audit.from')" />
-        <input v-model="filters.to" type="date" class="neu-input" :title="t('audit.to')" />
+        <input
+          v-model="filters.action"
+          :placeholder="t('audit.action')"
+          class="neu-input"
+          @keyup.enter="search"
+        >
+        <input
+          v-model="filters.entityType"
+          :placeholder="t('audit.entityType')"
+          class="neu-input"
+          @keyup.enter="search"
+        >
+        <input
+          v-model="filters.userId"
+          :placeholder="t('audit.userId')"
+          class="neu-input"
+          @keyup.enter="search"
+        >
+        <input
+          v-model="filters.from"
+          type="date"
+          class="neu-input"
+          :title="t('audit.from')"
+        >
+        <input
+          v-model="filters.to"
+          type="date"
+          class="neu-input"
+          :title="t('audit.to')"
+        >
       </div>
 
       <div class="filter-actions">
-        <button class="neu-btn btn-secondary" @click="resetFilters">{{ t('common.reset') }}</button>
-        <button class="neu-btn btn-primary" @click="search">{{ t('common.search') }}</button>
+        <button
+          class="neu-btn btn-secondary"
+          @click="resetFilters"
+        >
+          {{ t('common.reset') }}
+        </button>
+        <button
+          class="neu-btn btn-primary"
+          @click="search"
+        >
+          {{ t('common.search') }}
+        </button>
       </div>
     </div>
 
     <!-- Table and Timeline Section -->
     <div class="glass-card table-panel">
-      <div v-if="store.error" class="neu-banner banner-error">{{ store.error }}</div>
+      <div
+        v-if="store.error"
+        class="neu-banner banner-error"
+      >
+        {{ store.error }}
+      </div>
 
-      <div v-if="store.loading" class="loading-state">
+      <div
+        v-if="store.loading"
+        class="loading-state"
+      >
         <span class="spinner">🌀</span>
         <p>{{ t('common.loading') }}</p>
       </div>
 
-      <div v-else class="table-wrapper">
+      <div
+        v-else
+        class="table-wrapper"
+      >
         <table class="glass-table">
           <thead>
             <tr>
@@ -182,23 +260,49 @@ onMounted(() => {
             </tr>
           </thead>
           <tbody>
-            <tr v-for="entry in store.entries" :key="entry.id" class="table-row">
-              <td :data-label="t('audit.time')" class="time-cell">{{ formatDate(entry.createdAt) }}</td>
+            <tr
+              v-for="entry in store.entries"
+              :key="entry.id"
+              class="table-row"
+            >
+              <td
+                :data-label="t('audit.time')"
+                class="time-cell"
+              >
+                {{ formatDate(entry.createdAt) }}
+              </td>
               <td :data-label="t('audit.action')">
                 <span :class="['badge', actionBadgeClass(entry.action)]">{{ entry.action }}</span>
               </td>
-              <td :data-label="t('audit.entityType')" class="entity-type">{{ entry.entityType }}</td>
-              <td :data-label="t('audit.entityId')" class="col-id">
+              <td
+                :data-label="t('audit.entityType')"
+                class="entity-type"
+              >
+                {{ entry.entityType }}
+              </td>
+              <td
+                :data-label="t('audit.entityId')"
+                class="col-id"
+              >
                 <code>{{ entry.entityId.slice(0, 8) }}</code>
               </td>
-              <td :data-label="t('audit.userId')">{{ entry.userId ?? '—' }}</td>
-              <td :data-label="t('audit.details')" class="details-cell" :title="entry.details ?? ''">
+              <td :data-label="t('audit.userId')">
+                {{ entry.userId ?? '—' }}
+              </td>
+              <td
+                :data-label="t('audit.details')"
+                class="details-cell"
+                :title="entry.details ?? ''"
+              >
                 {{ entry.details || '—' }}
               </td>
             </tr>
 
             <tr v-if="store.entries.length === 0">
-              <td colspan="6" class="empty-state">
+              <td
+                colspan="6"
+                class="empty-state"
+              >
                 <span class="empty-icon">📭</span>
                 <p>{{ t('common.noData') }}</p>
               </td>
@@ -208,10 +312,21 @@ onMounted(() => {
       </div>
 
       <!-- Pagination -->
-      <div v-if="store.total > 0" class="pagination-bar">
-        <div class="page-info">{{ t('audit.pagination.total', { n: store.total }) }} ({{ page }} / {{ totalPages }})</div>
+      <div
+        v-if="store.total > 0"
+        class="pagination-bar"
+      >
+        <div class="page-info">
+          {{ t('audit.pagination.total', { n: store.total }) }} ({{ page }} / {{ totalPages }})
+        </div>
         <div class="page-controls">
-          <button class="neu-page-btn" :disabled="page <= 1" @click="goToPage(page - 1)">{{ t('common.prev') }}</button>
+          <button
+            class="neu-page-btn"
+            :disabled="page <= 1"
+            @click="goToPage(page - 1)"
+          >
+            {{ t('common.prev') }}
+          </button>
           <button
             v-for="p in visiblePages"
             :key="p"
@@ -220,7 +335,13 @@ onMounted(() => {
           >
             {{ p }}
           </button>
-          <button class="neu-page-btn" :disabled="page >= totalPages" @click="goToPage(page + 1)">{{ t('common.next') }}</button>
+          <button
+            class="neu-page-btn"
+            :disabled="page >= totalPages"
+            @click="goToPage(page + 1)"
+          >
+            {{ t('common.next') }}
+          </button>
           <NeuSelect
             :model-value="pageSize"
             :options="pageSizeOptions"
@@ -232,21 +353,40 @@ onMounted(() => {
 
     <!-- Timeline Activity Feed -->
     <div class="glass-card timeline-card">
-      <h2 class="timeline-heading">⏳ {{ t('audit.timeline') }}</h2>
-      <div v-if="timelineEntries.length > 0" class="timeline-feed">
-        <div v-for="entry in timelineEntries" :key="'tl-' + entry.id" class="timeline-node">
-          <div :class="['timeline-dot', actionBadgeClass(entry.action)]"></div>
+      <h2 class="timeline-heading">
+        ⏳ {{ t('audit.timeline') }}
+      </h2>
+      <div
+        v-if="timelineEntries.length > 0"
+        class="timeline-feed"
+      >
+        <div
+          v-for="entry in timelineEntries"
+          :key="'tl-' + entry.id"
+          class="timeline-node"
+        >
+          <div :class="['timeline-dot', actionBadgeClass(entry.action)]" />
           <div class="timeline-body">
             <div class="timeline-meta">
               <span class="timeline-timestamp">{{ formatDate(entry.createdAt) }}</span>
               <span :class="['badge', actionBadgeClass(entry.action)]">{{ entry.action }}</span>
               <span class="timeline-target">{{ entry.entityType }} <code>{{ entry.entityId.slice(0, 8) }}</code></span>
             </div>
-            <div v-if="entry.details" class="timeline-detail-box">{{ entry.details }}</div>
+            <div
+              v-if="entry.details"
+              class="timeline-detail-box"
+            >
+              {{ entry.details }}
+            </div>
           </div>
         </div>
       </div>
-      <div v-else class="empty-state">{{ t('common.noData') }}</div>
+      <div
+        v-else
+        class="empty-state"
+      >
+        {{ t('common.noData') }}
+      </div>
     </div>
   </div>
 </template>

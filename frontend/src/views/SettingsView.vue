@@ -93,8 +93,12 @@ onMounted(() => {
   <div class="settings-container">
     <div class="page-header">
       <div>
-        <h1 class="page-title">⚙️ {{ t('settings.title') }}</h1>
-        <p class="page-subtitle">Configure system localization, visual themes, and enterprise license activation.</p>
+        <h1 class="page-title">
+          ⚙️ {{ t('settings.title') }}
+        </h1>
+        <p class="page-subtitle">
+          Configure system localization, visual themes, and enterprise license activation.
+        </p>
       </div>
     </div>
 
@@ -102,7 +106,9 @@ onMounted(() => {
     <div class="glass-card panel">
       <div class="panel-header">
         <span class="panel-icon">🌐</span>
-        <h2 class="panel-title">{{ t('settings.language') }}</h2>
+        <h2 class="panel-title">
+          {{ t('settings.language') }}
+        </h2>
       </div>
 
       <div class="setting-row">
@@ -119,7 +125,9 @@ onMounted(() => {
     <div class="glass-card panel">
       <div class="panel-header">
         <span class="panel-icon">🎨</span>
-        <h2 class="panel-title">{{ t('settings.theme') }}</h2>
+        <h2 class="panel-title">
+          {{ t('settings.theme') }}
+        </h2>
       </div>
 
       <div class="theme-segmented-group">
@@ -146,14 +154,22 @@ onMounted(() => {
       <div class="panel-header-spread">
         <div class="panel-header-left">
           <span class="panel-icon">🛡️</span>
-          <h2 class="panel-title">System & Licensing</h2>
+          <h2 class="panel-title">
+            System & Licensing
+          </h2>
         </div>
-        <div v-if="activeLicense && activeLicense.isValid" class="license-status-badge active">
-          <span class="pulse-dot online"></span>
+        <div
+          v-if="activeLicense && activeLicense.isValid"
+          class="license-status-badge active"
+        >
+          <span class="pulse-dot online" />
           <span>商業授權運行中 (Active)</span>
         </div>
-        <div v-else class="license-status-badge inactive">
-          <span class="pulse-dot offline"></span>
+        <div
+          v-else
+          class="license-status-badge inactive"
+        >
+          <span class="pulse-dot offline" />
           <span>開發者模式 (Unlicensed)</span>
         </div>
       </div>
@@ -169,10 +185,16 @@ onMounted(() => {
         </div>
         <div class="info-cell">
           <span class="info-label">License Tier</span>
-          <span v-if="activeLicense && activeLicense.isValid" class="status-pill status-succeeded">
+          <span
+            v-if="activeLicense && activeLicense.isValid"
+            class="status-pill status-succeeded"
+          >
             👑 {{ activeLicense.plan }} Edition
           </span>
-          <span v-else class="status-pill status-unlicensed">
+          <span
+            v-else
+            class="status-pill status-unlicensed"
+          >
             ⚪ Developer Mode
           </span>
         </div>
@@ -196,10 +218,20 @@ onMounted(() => {
         </div>
         <div class="info-cell full-width-cell">
           <span class="info-label">Enabled Feature Modules</span>
-          <div v-if="activeLicense && activeLicense.isValid && activeLicense.features.length > 0" class="features-tags">
-            <span v-for="f in activeLicense.features" :key="f" class="feature-tag">✓ {{ f }}</span>
+          <div
+            v-if="activeLicense && activeLicense.isValid && activeLicense.features.length > 0"
+            class="features-tags"
+          >
+            <span
+              v-for="f in activeLicense.features"
+              :key="f"
+              class="feature-tag"
+            >✓ {{ f }}</span>
           </div>
-          <div v-else class="features-tags">
+          <div
+            v-else
+            class="features-tags"
+          >
             <span class="feature-tag muted">✓ vsphere (basic)</span>
             <span class="feature-tag locked">🔒 hyperv (Commercial Only)</span>
             <span class="feature-tag locked">🔒 incremental-sync (Commercial Only)</span>
@@ -211,21 +243,32 @@ onMounted(() => {
     <!-- License Activation / Renewal Section (State-Aware) -->
     <div class="glass-card panel">
       <!-- When Active and form closed: Collapsible Banner -->
-      <div v-if="activeLicense && activeLicense.isValid && !showRenewalForm" class="active-license-state">
+      <div
+        v-if="activeLicense && activeLicense.isValid && !showRenewalForm"
+        class="active-license-state"
+      >
         <div class="state-left">
-          <div class="state-icon">✅</div>
+          <div class="state-icon">
+            ✅
+          </div>
           <div class="state-text">
             <h3>商業授權已生效且受保護</h3>
             <p>如需更換主機、續約合約或升級並行任務數，請點擊右側按鈕展開輸入新序號。</p>
           </div>
         </div>
-        <button class="neu-btn btn-secondary" @click="showRenewalForm = true">
+        <button
+          class="neu-btn btn-secondary"
+          @click="showRenewalForm = true"
+        >
           <span>🔄 更換 / 續約授權碼</span>
         </button>
       </div>
 
       <!-- Expandable Key Activation Form -->
-      <div v-else class="activation-form-container">
+      <div
+        v-else
+        class="activation-form-container"
+      >
         <div class="panel-header-spread mb-16">
           <div class="panel-header-left">
             <span class="panel-icon">🔑</span>
@@ -233,7 +276,11 @@ onMounted(() => {
               {{ activeLicense && activeLicense.isValid ? '更換或續約商業授權 (16 碼離線序號)' : '啟用商業授權 (16 碼離線序號)' }}
             </h2>
           </div>
-          <button v-if="activeLicense && activeLicense.isValid" class="neu-btn btn-sm btn-secondary" @click="showRenewalForm = false">
+          <button
+            v-if="activeLicense && activeLicense.isValid"
+            class="neu-btn btn-sm btn-secondary"
+            @click="showRenewalForm = false"
+          >
             <span>{{ t('common.cancel') }}</span>
           </button>
         </div>
@@ -250,7 +297,7 @@ onMounted(() => {
               class="neu-input mono-input"
               placeholder="e.g. 4CE3-55S3-7FSA-AX92"
               maxlength="25"
-            />
+            >
           </div>
 
           <button
@@ -262,8 +309,18 @@ onMounted(() => {
           </button>
         </div>
 
-        <div v-if="activationResult" class="neu-banner banner-success">{{ activationResult }}</div>
-        <div v-if="activationError" class="neu-banner banner-error">{{ activationError }}</div>
+        <div
+          v-if="activationResult"
+          class="neu-banner banner-success"
+        >
+          {{ activationResult }}
+        </div>
+        <div
+          v-if="activationError"
+          class="neu-banner banner-error"
+        >
+          {{ activationError }}
+        </div>
       </div>
     </div>
   </div>

@@ -182,14 +182,19 @@ onMounted(async () => {
           <span class="pulse-icon">⚡</span>
           <span>ENTERPRISE ORCHESTRATOR</span>
         </div>
-        <h1 class="hero-title">{{ t('dashboard.title') }}</h1>
+        <h1 class="hero-title">
+          {{ t('dashboard.title') }}
+        </h1>
         <p class="hero-desc">
           Automated multi-platform virtual machine migration engine with real-time distributed saga telemetry.
         </p>
       </div>
 
       <div class="hero-action">
-        <button class="neu-btn btn-primary" @click="router.push('/jobs/new')">
+        <button
+          class="neu-btn btn-primary"
+          @click="router.push('/jobs/new')"
+        >
           <span>🚀 {{ t('nav.newJob') }}</span>
         </button>
       </div>
@@ -198,39 +203,63 @@ onMounted(async () => {
     <!-- KPI Metric Cards (Neumorphic) -->
     <section class="kpi-grid">
       <div class="kpi-card card-running">
-        <div class="kpi-icon-box">⚡</div>
-        <div class="kpi-info">
-          <div class="kpi-value">{{ statusCounts.Running }}</div>
-          <div class="kpi-label">{{ t('dashboard.running') }}</div>
+        <div class="kpi-icon-box">
+          ⚡
         </div>
-        <div class="kpi-glow"></div>
+        <div class="kpi-info">
+          <div class="kpi-value">
+            {{ statusCounts.Running }}
+          </div>
+          <div class="kpi-label">
+            {{ t('dashboard.running') }}
+          </div>
+        </div>
+        <div class="kpi-glow" />
       </div>
 
       <div class="kpi-card card-queued">
-        <div class="kpi-icon-box">⏳</div>
-        <div class="kpi-info">
-          <div class="kpi-value">{{ statusCounts.Queued }}</div>
-          <div class="kpi-label">{{ t('dashboard.queued') }}</div>
+        <div class="kpi-icon-box">
+          ⏳
         </div>
-        <div class="kpi-glow"></div>
+        <div class="kpi-info">
+          <div class="kpi-value">
+            {{ statusCounts.Queued }}
+          </div>
+          <div class="kpi-label">
+            {{ t('dashboard.queued') }}
+          </div>
+        </div>
+        <div class="kpi-glow" />
       </div>
 
       <div class="kpi-card card-succeeded">
-        <div class="kpi-icon-box">✅</div>
-        <div class="kpi-info">
-          <div class="kpi-value">{{ statusCounts.Succeeded }}</div>
-          <div class="kpi-label">{{ t('dashboard.succeeded') }}</div>
+        <div class="kpi-icon-box">
+          ✅
         </div>
-        <div class="kpi-glow"></div>
+        <div class="kpi-info">
+          <div class="kpi-value">
+            {{ statusCounts.Succeeded }}
+          </div>
+          <div class="kpi-label">
+            {{ t('dashboard.succeeded') }}
+          </div>
+        </div>
+        <div class="kpi-glow" />
       </div>
 
       <div class="kpi-card card-failed">
-        <div class="kpi-icon-box">❌</div>
-        <div class="kpi-info">
-          <div class="kpi-value">{{ statusCounts.Failed }}</div>
-          <div class="kpi-label">{{ t('dashboard.failed') }}</div>
+        <div class="kpi-icon-box">
+          ❌
         </div>
-        <div class="kpi-glow"></div>
+        <div class="kpi-info">
+          <div class="kpi-value">
+            {{ statusCounts.Failed }}
+          </div>
+          <div class="kpi-label">
+            {{ t('dashboard.failed') }}
+          </div>
+        </div>
+        <div class="kpi-glow" />
       </div>
     </section>
 
@@ -241,7 +270,10 @@ onMounted(async () => {
           <span>📈</span>
           <h2>{{ t('dashboard.charts.title') }}</h2>
         </div>
-        <div v-if="stats" class="summary-chips">
+        <div
+          v-if="stats"
+          class="summary-chips"
+        >
           <div class="chip">
             <span class="chip-label">{{ t('dashboard.charts.totalJobs') }}:</span>
             <span class="chip-val">{{ stats.totalJobs }}</span>
@@ -257,20 +289,40 @@ onMounted(async () => {
         </div>
       </div>
 
-      <div v-if="statsLoading" class="glass-loading">
+      <div
+        v-if="statsLoading"
+        class="glass-loading"
+      >
         <span class="spinner">🌀</span>
         <p>{{ t('common.loading') }}</p>
       </div>
 
-      <div v-else-if="stats" class="charts-row">
+      <div
+        v-else-if="stats"
+        class="charts-row"
+      >
         <div class="chart-glass-panel">
-          <h3 class="chart-title">{{ t('dashboard.charts.statusDistribution') }}</h3>
-          <v-chart :option="pieOption" :theme="chartTheme" autoresize class="echart" />
+          <h3 class="chart-title">
+            {{ t('dashboard.charts.statusDistribution') }}
+          </h3>
+          <v-chart
+            :option="pieOption"
+            :theme="chartTheme"
+            autoresize
+            class="echart"
+          />
         </div>
 
         <div class="chart-glass-panel">
-          <h3 class="chart-title">{{ t('dashboard.charts.dailyTrend') }}</h3>
-          <v-chart :option="lineOption" :theme="chartTheme" autoresize class="echart" />
+          <h3 class="chart-title">
+            {{ t('dashboard.charts.dailyTrend') }}
+          </h3>
+          <v-chart
+            :option="lineOption"
+            :theme="chartTheme"
+            autoresize
+            class="echart"
+          />
         </div>
       </div>
     </section>
@@ -302,10 +354,16 @@ onMounted(async () => {
               class="table-row"
               @click="router.push(`/jobs/${job.id}`)"
             >
-              <td :data-label="t('dashboard.table.id')" class="job-id-cell">
+              <td
+                :data-label="t('dashboard.table.id')"
+                class="job-id-cell"
+              >
                 <span class="id-tag">{{ job.id.slice(0, 8) }}</span>
               </td>
-              <td :data-label="t('dashboard.table.strategy')" class="strategy-cell">
+              <td
+                :data-label="t('dashboard.table.strategy')"
+                class="strategy-cell"
+              >
                 <span class="strategy-badge">{{ job.strategy }}</span>
               </td>
               <td :data-label="t('dashboard.table.status')">
@@ -314,19 +372,31 @@ onMounted(async () => {
                   <span class="pill-text">{{ job.status }}</span>
                 </span>
               </td>
-              <td :data-label="t('dashboard.table.progress')" class="progress-cell">
+              <td
+                :data-label="t('dashboard.table.progress')"
+                class="progress-cell"
+              >
                 <div class="glass-progress-track">
-                  <div class="glass-progress-bar" :style="{ width: job.progress + '%' }"></div>
+                  <div
+                    class="glass-progress-bar"
+                    :style="{ width: job.progress + '%' }"
+                  />
                 </div>
                 <span class="progress-val">{{ job.progress }}%</span>
               </td>
-              <td :data-label="t('dashboard.table.createdAt')" class="time-cell">
+              <td
+                :data-label="t('dashboard.table.createdAt')"
+                class="time-cell"
+              >
                 {{ formatDate(job.createdAt) }}
               </td>
             </tr>
 
             <tr v-if="recentJobs.length === 0">
-              <td colspan="5" class="empty-cell">
+              <td
+                colspan="5"
+                class="empty-cell"
+              >
                 <div class="empty-state">
                   <span class="empty-icon">📭</span>
                   <p>{{ t('dashboard.noJobs') }}</p>
